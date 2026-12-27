@@ -62,8 +62,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-a]")
  if(a=="reg"){S.rg=null;go("inscription")}else if(a=="log")go("connexion");else if(a=="oubli"){S.fg=null;go("oubli")}
  else if(a=="role"){const r=S.rg=S.rg||{step:1};r.role=v;r.l=t.dataset.l;render_keep()}
  else if(a=="rnext"){S.rg=S.rg||{role:"Acheteur"};S.rg.step=2;render()}
- else if(a=="rdone"){const k=idn(),r=S.rg,nm2=(g("rp")+" "+g("rn")).trim();if(!g("rp")||!g("fid")||g("rw").length<8||!g("ra"))return toast("Remplissez tous les champs (mot de passe : 8 caractères minimum)");if(D.acct[k])return toast("Un compte existe déjà avec cet identifiant");
-  const a2={key:k,nom:nm2,prenom:g("rp"),famille:g("rn"),email:k,tel:k.includes("@")?"":k,pw:await hp(g("rw")),role:r.role,ville:g("rv"),boutique:g("rs")||nm2,question:g("rq"),reponse:g("ra")};D.ville=g("rv");fin(a2,k);note("Bienvenue sur "+BRAND);S.rg=null;go(S.next||"compte");S.next=null}
+ else if(a=="rdone"){const k=idn(),r=S.rg,nm2=(g("rfn")+" "+g("rn")).trim();if(!g("rfn")||!g("fid")||g("rw").length<8||!g("ra"))return toast("Remplissez tous les champs (mot de passe : 8 caractères minimum)");if(D.acct[k])return toast("Un compte existe déjà avec cet identifiant");
+  const a2={key:k,nom:nm2,prenom:g("rfn"),famille:g("rn"),email:k,tel:k.includes("@")?"":k,pw:await hp(g("rw")),role:r.role,ville:g("rv"),boutique:g("rs")||nm2,question:g("rq"),reponse:g("ra")};D.ville=g("rv");fin(a2,k);note("Bienvenue sur "+BRAND);S.rg=null;go(S.next||"compte");S.next=null}
  else if(a=="login"){const k=idn(),ac=D.acct[k];if(!ac||!(await chk(ac,g("fpw"))))return toast("Identifiant ou mot de passe incorrect");if(ac.susp)return toast("Ce compte est suspendu");
   const sp=g("fsp");if(sp=="Administrer"&&!ac.role.startsWith("Admin"))return toast("Ce compte n’est pas administrateur");if(sp=="Vendre"&&ac.role=="Acheteur")return toast("Ce compte est un compte acheteur");
   D.rem=gc("frm")?g("fid"):"";D.user=ac;sv();go(S.next||(sp=="Administrer"?"admin":sp=="Vendre"?"tableau":"home"));S.next=null}

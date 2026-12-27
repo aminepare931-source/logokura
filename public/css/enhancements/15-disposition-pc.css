@@ -49,7 +49,7 @@ html.jzcl .jz-dd,html.jzcl .jz-alld,html.jzcl .jz-fly{display:none!important}
 .jz-fly>div button{display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;text-align:left;font-size:.88rem;color:var(--tx)}
 .jz-fly>div button:hover{background:var(--soft);color:var(--pri)}
 .jz-fly img{width:38px;height:38px}
-html.jzpc .shell:not(.vd) #side,html.jzpc .shell:not(.vd) #rp{display:none!important}
+html.jzpc .shell:not(.vd)>#side,html.jzpc .shell:not(.vd)>#rp{display:none!important}
 html.jzpc .shell:not(.vd){grid-template-columns:minmax(0,1fr)!important;max-width:1280px!important}
 html.jzpc .shell:not(.vd) main{padding:18px 20px 60px!important;max-width:none!important}
 html.jzpc .xlpg{max-width:none!important}

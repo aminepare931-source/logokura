@@ -1,0 +1,102 @@
+/* Connexion / inscription / mot de passe oublié façon grandes plateformes (voir src/enhancements/31-auth-pro.js) */
+html.axv,html.axv body{overflow:hidden}
+html.axv .top,html.axv .jz-nav,html.axv #bn,html.axv #sfh{visibility:hidden}
+html.axv .toast{z-index:120}
+.au.ax{position:fixed;inset:0;z-index:90;max-width:none!important;margin:0!important;padding:0!important;overflow:auto;background:var(--card);color:var(--tx);-webkit-overflow-scrolling:touch}
+.au.ax::before{display:none!important}
+.axw{min-height:100%;display:grid;grid-template-columns:minmax(380px,42%) 1fr}
+/* Panneau illustré (PC) */
+.axside{position:sticky;top:0;height:100vh;min-height:620px;padding:36px 44px;display:flex;flex-direction:column;gap:14px;overflow:hidden;
+ background:radial-gradient(120% 80% at 0% 0%,#fff1e6 0%,#ffe2cc 45%,#ffd0ad 100%);color:#1b2333}
+html[data-theme=dark] .axside{background:radial-gradient(120% 80% at 0% 0%,#2a1d14 0%,#24160c 60%,#1c1209 100%);color:#f3f4f6}
+.axside h2{font-size:clamp(1.6rem,2.3vw,2.3rem);line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:18px 0 0;max-width:520px}
+.axside>p{margin:0;opacity:.78;max-width:470px;font-size:1rem;line-height:1.5}
+.axill{width:100%;max-width:460px;max-height:38vh;object-fit:contain;margin:6px auto 0;mix-blend-mode:multiply;flex:1 1 auto;min-height:0}
+html[data-theme=dark] .axill{mix-blend-mode:normal;border-radius:18px;opacity:.95}
+.axben{list-style:none;margin:auto 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.axben li{display:flex;gap:10px;align-items:flex-start;background:#ffffffb3;border:1px solid #ffffff;border-radius:14px;padding:12px;backdrop-filter:blur(6px)}
+html[data-theme=dark] .axben li{background:#ffffff10;border-color:#ffffff1a}
+.axben li>span{flex:none;width:36px;height:36px;border-radius:10px;background:var(--pri);color:#fff;display:grid;place-items:center}
+.axben b{display:block;font-size:.86rem}.axben small{display:block;font-size:.76rem;opacity:.72;line-height:1.3;margin-top:2px}
+.axlogo{display:inline-flex;align-items:center;cursor:pointer;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;color:var(--tx)!important;text-decoration:none}
+.axside .axlogo{color:#1b2333!important}html[data-theme=dark] .axside .axlogo{color:#fff!important}
+/* Colonne du formulaire */
+.axmain{display:flex;flex-direction:column;min-height:100vh;padding:22px 32px}
+.axtop{display:flex;align-items:center;gap:12px;min-height:44px}
+.axtop .axlogo{display:none}
+.axback{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--tx);background:var(--soft,#f3f4f6)}
+.axhelp{margin-left:auto;display:inline-flex!important;gap:6px;align-items:center;font-size:.85rem;font-weight:600;color:var(--mut)!important;cursor:pointer;text-decoration:none}
+.axbox{width:100%;max-width:440px;margin:auto;padding:28px 0}
+.axbox h1{font-size:clamp(1.55rem,2.2vw,2rem);font-weight:800;letter-spacing:-.02em;margin:0 0 8px;color:var(--tx)!important;line-height:1.2}
+.axsub{color:var(--mut)!important;margin:0 0 24px!important;font-size:.95rem;line-height:1.5}
+.axnote{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 12px;color:var(--tx)}
+.axnote svg{color:var(--pri);flex:none;margin-top:2px}
+.ax .fc{background:transparent!important;border:0!important;border-top:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;display:grid;gap:16px}
+.ax .fl{font-size:.86rem;font-weight:600;gap:7px}
+.ax .fi,.ax .fc select{height:50px!important;border-radius:10px!important;border:1.5px solid var(--line)!important;font-size:1rem;padding:0 14px!important;background:var(--card)!important;transition:border-color .15s,box-shadow .15s}
+.ax .fi:focus,.ax .fc select:focus{border-color:var(--pri)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 18%,transparent)!important;outline:0}
+.ax .fi.xbad{border-color:#d92d20!important;box-shadow:0 0 0 4px #d92d201f!important}
+.axph{display:flex;gap:8px}
+.ax select.axcc{flex:0 0 auto;width:auto!important;min-width:104px;height:50px!important;border:1.5px solid var(--line)!important;border-radius:10px!important;background:var(--card)!important;color:var(--tx)!important;font-weight:700;padding:0 8px!important}
+.axph .fi{flex:1;min-width:0}
+.ax .btn.go,.ax .btn.axgo{height:52px!important;border-radius:10px!important;font-size:1rem!important;font-weight:700;justify-content:center;width:100%;box-shadow:0 6px 18px color-mix(in srgb,var(--pri) 35%,transparent)}
+.ax .btn.go svg{display:none}
+.ax .btn.axalt{height:50px;border-radius:10px!important;justify-content:center;width:100%;font-weight:700;background:transparent!important;border:1.5px solid var(--tx)!important;color:var(--tx)!important}
+.axterms{text-align:center;margin:-2px 0 0!important;line-height:1.45}
+.axor{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:.82rem;margin-top:6px}
+.axor::before,.axor::after{content:"";flex:1;height:1px;background:var(--line)}
+.axperks{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--mut);font-size:.8rem;font-weight:600}
+.axperks span{display:inline-flex;gap:6px;align-items:center}.axperks svg{color:#16a34a}
+.axwho{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.axav{width:42px;height:42px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.axwho div{flex:1;min-width:0}.axwho b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.axwho small{color:var(--mut)}
+.axedit{font-weight:700;color:var(--price);font-size:.85rem;padding:6px 8px}
+.axlr{display:flex;justify-content:space-between;align-items:center}.axlr a{font-size:.8rem;font-weight:700;cursor:pointer}
+.axchk{display:flex;gap:10px;align-items:center;font-size:.86rem;font-weight:500}
+.axchk input{width:18px;height:18px;accent-color:var(--pri)}
+.axrole{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.axrole button{height:48px;border:1.5px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:.88rem;background:var(--card);color:var(--tx)}
+.axrole button.on{border-color:var(--pri);background:var(--soft);color:var(--price);box-shadow:inset 0 0 0 1px var(--pri)}
+.axshop[hidden]{display:none!important}
+.axrec{border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px 14px;margin:0;display:grid;gap:12px}
+.axrec legend{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:.86rem;padding:0 6px}
+.axrec>small{color:var(--mut);font-size:.78rem;margin-top:-4px}
+.axtries{color:var(--mut);font-size:.8rem}
+.axswitch{text-align:center;margin-top:22px;font-size:.92rem;color:var(--mut)}
+.axswitch a{font-weight:700;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.axft{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;color:var(--mut);font-size:.78rem;padding:14px 0 4px;border-top:1px solid var(--line)}
+.axft a{color:var(--mut)!important;cursor:pointer;text-decoration:none}.axft span{display:inline-flex;gap:5px;align-items:center}
+.ax .xer{margin:-10px 0 0!important}
+.ax .xpmw,.ax .xmm{margin:-8px 0 0!important}
+.ax .xgen{margin:0!important}
+.ax .xtm,.ax .xcapb{margin:0!important}
+.ax .xeye{top:5px}
+.ax .g2{gap:12px!important}
+@media(max-width:1100px){.axw{grid-template-columns:minmax(340px,40%) 1fr}.axside{padding:28px}.axben{grid-template-columns:1fr}.axben li:nth-child(n+4){display:none}}
+/* Mobile et tablette : formulaire seul, barre du haut avec retour + logo */
+@media(max-width:860px){
+ .axw{grid-template-columns:1fr}
+ .axside{display:none}
+ .axmain{padding:max(env(safe-area-inset-top),10px) 18px 14px;min-height:100%}
+ .axtop{position:sticky;top:0;background:var(--card);z-index:2;margin:0 -18px;padding:6px 12px;border-bottom:1px solid var(--line)}
+ .axtop .axlogo{display:inline-flex;position:absolute;left:50%;translate:-50% 0;font-size:1.3rem}
+ .axhelp span{display:none}
+ .axback{background:transparent}
+ .axbox{margin:0 auto;padding:22px 0 26px}
+ .axbox h1{font-size:1.5rem}
+ .axsub{margin-bottom:20px!important}
+ .ax .g2{grid-template-columns:1fr 1fr!important;gap:10px!important}
+ .axrole button{flex-direction:column;height:64px;gap:4px;font-size:.82rem}
+ .axft{margin-top:auto}
+}
+@media(max-width:360px){.ax .g2{grid-template-columns:1fr!important}}
+/* Ajustements : titres, logo, illustration */
+.ax .axside h2{font-size:clamp(1.6rem,2.3vw,2.3rem)!important;line-height:1.15!important;margin:18px 0 0!important;padding:0!important;border:0!important}
+.au.ax .axlogo,.au.ax .axlogo:hover{color:var(--tx)!important;font-size:1.55rem}
+.au.ax .axside .axlogo{color:#1b2333!important}html[data-theme=dark] .au.ax .axside .axlogo{color:#fff!important}
+.au.ax .axlogo b{color:var(--pri)!important;font-weight:800}
+.ax .axill{mix-blend-mode:normal!important;background:#fff;border-radius:22px;object-fit:cover;aspect-ratio:4/3;height:auto;max-height:36vh;width:auto;max-width:100%;box-shadow:0 18px 40px #b4530926;margin:10px 0 0}
+.ax .g2>.fl{display:grid!important}
+.ax .g2 .fi{margin:0!important}
+.axhelp i{font-style:normal}
+@media(max-width:860px){.axhelp span{display:inline!important}.axhelp i{display:none}.au.ax .axtop .axlogo{font-size:1.35rem}}
