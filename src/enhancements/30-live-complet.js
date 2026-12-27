@@ -14,7 +14,7 @@ const feed=t=>{const f=document.getElementById("xlfeed");if(!f)return;f.insertAd
 const chip=t=>{const o=ov();if(!o)return;const c=document.createElement("div");c.className="yzbuy";c.textContent=t;o.append(c);setTimeout(()=>c.remove(),3200)};
 const items=()=>(LV.host&&LV.host.items)||[];
 const pimg=it=>it.img||(prod(it.id)?A("assets/produits/"+prod(it.id).i+".webp"):"");
-D.lvqr=D.lvqr||["Bienvenue à tous 👋 Abonnez-vous à la boutique !","Livraison possible partout au Burkina","Paiement Orange Money, Moov Money ou à la livraison","Écrivez le nom du produit qui vous intéresse","Dernières pièces, ne tardez pas !"];
+D.lvqr=D.lvqr||["Bienvenue à tous 👋 Abonnez-vous à la boutique !","Livraison possible dans votre ville","Paiement Orange Money, Moov Money ou à la livraison","Écrivez le nom du produit qui vous intéresse","Dernières pièces, ne tardez pas !"];
 /* ---------- état côté vendeur ---------- */
 const H={auc:null,poll:null,ann:"",pause:false,goal:0,goalOk:false,qs:[],id:null};
 const st=()=>({t:"y-st",id:LV.host.id,auc:H.auc&&{pid:H.auc.pid,n:H.auc.n,img:H.auc.img,price:H.auc.price,step:H.auc.step,end:H.auc.end,top:H.auc.top,bids:H.auc.bids},

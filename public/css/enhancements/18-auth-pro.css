@@ -100,3 +100,16 @@ html[data-theme=dark] .axben li{background:#ffffff10;border-color:#ffffff1a}
 .ax .g2 .fi{margin:0!important}
 .axhelp i{font-style:normal}
 @media(max-width:860px){.axhelp span{display:inline!important}.axhelp i{display:none}.au.ax .axtop .axlogo{font-size:1.35rem}}
+
+/* Panneau photo plein cadre (photos sur mesure, déc. 2026) */
+.au.ax .axside.axphoto{background:#1b2333!important;color:#fff!important;position:sticky;isolation:isolate}
+.axphoto .axbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;z-index:-2}
+.axphoto .axshade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0f172acc 0%,#0f172a66 26%,#0f172a00 48%,#0f172a33 64%,#0f172ae6 100%)}
+.au.ax .axphoto .axlogo,.au.ax .axphoto h2{color:#fff!important;text-shadow:0 2px 18px #0006}
+.axphoto>p{opacity:.92!important;text-shadow:0 1px 10px #0007}
+.axphoto .axben li{background:#ffffff1f!important;border-color:#ffffff33!important;color:#fff;backdrop-filter:blur(10px)}
+.axphoto .axben small{opacity:.85}
+.axmimg{display:none}
+@media(max-width:860px){
+ .axmimg{display:block;width:100%;height:170px;object-fit:cover;object-position:50% 22%;border-radius:18px;margin:0 0 18px;box-shadow:0 10px 30px #b4530922}
+}

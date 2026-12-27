@@ -1,6 +1,6 @@
 (()=>{
 const K="mbf2",L=(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}})();
-const D=Object.assign({acct:{},user:null,ads:[],orders:[],msgs:{},hidden:[],follow:[],cmp:[],log:[],ville:"Ouagadougou"},L);
+const D=Object.assign({acct:{},user:null,ads:[],orders:[],msgs:{},hidden:[],follow:[],cmp:[],log:[],ville:window.BF_VILLES[0]},L);if(!window.BF_VILLES.includes(D.ville))D.ville=window.BF_VILLES[0];
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){toast("Stockage plein : retirez des photos")}};
 const note=t=>{D.log.unshift({t,d:new Date().toLocaleDateString("fr-FR"),ts:Date.now()});D.log=D.log.slice(0,30);sv()};
 const V={},u=()=>D.user,esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

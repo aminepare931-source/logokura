@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 export const metadata = {
   title: "marketBF — La vitrine",
   description:
-    "Le marché en ligne du Burkina Faso : achetez, vendez et suivez les directs, près de chez vous.",
+    "Le marché en ligne de l’Afrique de l’Ouest : achetez, vendez et suivez les directs, près de chez vous.",
 };
 
 /** Délai d'apparition de l'élément (variable CSS --d). */
@@ -150,7 +150,7 @@ export default function VitrinePage() {
                 <svg className="badge-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d={SPARKLE_PATH} />
                 </svg>
-                <span>Le marché en ligne du Burkina Faso</span>
+                <span>Le marché en ligne de l’Afrique de l’Ouest</span>
               </div>
 
               <h1>

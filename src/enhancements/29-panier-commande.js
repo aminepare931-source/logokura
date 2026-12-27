@@ -6,7 +6,7 @@
 //          comme avant (messagerie + Mes commandes), avec l'adresse et le mode de livraison.
 {
 const dF=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})};
-const PAYS=[["Orange Money","Payez avec votre compte Orange Money"],["Moov Money","Payez avec votre compte Moov Money"],["Wave","Payez avec l’application Wave"],["Coris Money","Payez avec Coris Money"],["Paiement à la livraison","Payez en espèces à la réception"]];
+const PAYS=(window.MM_PAYS||["Orange Money","Moov Money","Wave"]).map(m=>[m,/wave/i.test(m)?"Payez avec l’application Wave":"Payez avec votre compte "+m]).concat([["Paiement à la livraison","Payez en espèces à la réception"]]);
 const ids=()=>Object.keys(S.cart||{}).filter(id=>prod(id));
 const qty=()=>ids().reduce((a,id)=>a+(+S.cart[id]||0),0);
 const vendors=()=>{const g={};ids().forEach(id=>{const p=prod(id);(g[p.v]=g[p.v]||[]).push(p)});return g};
@@ -25,7 +25,7 @@ const sumRows=(liv,known)=>{const s=sub(),d=disc(),f=fees(liv),t=s-d+f;
  +'<div class="jcr"><span>Livraison</span><b>'+(liv=="ret"?"Gratuite (retrait)":f>0?fmt(f):known?"À convenir avec le vendeur":"Calculée à l’étape suivante")+'</b></div>'
  +'<div class="jcr jct"><span>Total</span><b>'+fmt(t)+'</b></div>'};
 const recos=(n)=>{const inC=ids().map(Number),fav=(S.fav||[]),pool=P.filter(p=>!inC.includes(p.id));pool.sort((a,b)=>(fav.includes(b.id)?1:0)-(fav.includes(a.id)?1:0)||b.s-a.s);return pool.slice(0,n||6)};
-const trust='<div class="jctr"><div>'+I("shield",18)+'<span><b>Vendeurs vérifiés</b><small>Échangez avec le vendeur avant de payer</small></span></div><div>'+I("wallet",18)+'<span><b>Mobile Money ou à la livraison</b><small>Orange Money, Moov Money, Wave, Coris Money, espèces</small></span></div><div>'+I("truck",18)+'<span><b>Livraison dans votre ville</b><small>Ou retrait directement chez le vendeur</small></span></div></div>';
+const trust='<div class="jctr"><div>'+I("shield",18)+'<span><b>Vendeurs vérifiés</b><small>Échangez avec le vendeur avant de payer</small></span></div><div>'+I("wallet",18)+'<span><b>Mobile Money ou à la livraison</b><small>'+(window.MM_PAYS||[]).join(", ")+', espèces</small></span></div><div>'+I("truck",18)+'<span><b>Livraison dans votre ville</b><small>Ou retrait directement chez le vendeur</small></span></div></div>';
 
 V.panier=()=>{const g=vendors(),vs=Object.keys(g);
  if(!vs.length)return '<div class="jcempty">'+I("cart",56)+'<h1>Votre panier est vide !</h1><p>Parcourez nos catégories et découvrez nos meilleures offres.</p><button class="btn" data-go="home">Commencer vos achats</button></div>'

@@ -28,6 +28,6 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-v2]");if(!
  try{localStorage.setItem("mbf-ob","1")}catch(x){}S.ob=0;go("home")});
 
 const r1=render;render=function(){clearInterval(HT);r1();if(S.view=="home"){hi=0;HT=setInterval(()=>{const im=document.querySelectorAll(".hb>img"),d=document.querySelectorAll(".hb .dots i");if(!im.length)return;hi=(hi+1)%im.length;im.forEach((x,k)=>x.style.opacity=k==hi?1:0);d.forEach((x,k)=>x.classList.toggle("on",k==hi))},4500)}};
-try{if(!localStorage.getItem("mbf-ob")){S.ob=0;go("bienvenue");return}}catch(e){}
+try{if(!localStorage.getItem("mbf-ob")&&!/^#v-legal/.test(window.__mbfHash||location.hash)){S.ob=0;go("bienvenue");return}}catch(e){}
 render();
 })();

@@ -7,30 +7,30 @@
 // Les contrôles de sécurité (force du mot de passe, anti-robot, blocage après échecs) restent ceux de 04-auth-security.js.
 {
 const AV=["connexion","inscription","oubli"];
-const CCL=[["+226","🇧🇫"],["+225","🇨🇮"],["+223","🇲🇱"],["+221","🇸🇳"],["+227","🇳🇪"],["+228","🇹🇬"],["+229","🇧🇯"],["+233","🇬🇭"],["+234","🇳🇬"]];
+const CCL=(()=>{const a=Object.values(window.MBF_PAYS).map(p=>[p.cc,p.f]),c=window.PAYS.cc;return a.filter(x=>x[0]==c).concat(a.filter(x=>x[0]!=c))})();
 const QS=["Quel est le prénom de votre mère ?","Quel est le nom de votre premier animal ?","Dans quelle ville êtes-vous né(e) ?","Quel est le nom de votre école primaire ?"];
 const AX=()=>S.ax=S.ax||{step:1,id:""};
 const logo=()=>{const l=$q("logo");return l&&l.innerHTML.trim()?l.innerHTML:esc(BR)};
 const ccSel=()=>'<select id="cc" class="axcc" aria-label="Indicatif">'+CCL.map(([c,f])=>'<option value="'+c+'">'+f+' '+c+'</option>').join("")+'</select>';
 // même calcul de clé que l'app d'origine (14-account-and-auth.js)
 const keyOf=v=>{v=(v||"").trim().toLowerCase();return v.includes("@")?v:((document.getElementById("cc")||{}).value||"")+v.replace(/\D/g,"")};
-const idErr=x=>{x=(x||"").trim();if(!x)return"Entrez votre numéro de téléphone ou votre e-mail";if(x.includes("@"))return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x)?"":"Adresse e-mail invalide";return/^\d{8,12}$/.test(x.replace(/[\s.-]/g,""))?"":"Numéro invalide (ex : 70 12 34 56)"};
+const idErr=x=>{x=(x||"").trim();if(!x)return"Entrez votre numéro de téléphone ou votre e-mail";if(x.includes("@"))return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x)?"":"Adresse e-mail invalide";return/^\d{8,12}$/.test(x.replace(/[\s.-]/g,""))?"":"Numéro invalide (ex : "+window.PAYS.ex+")"};
 const mask=x=>{x=x||"";if(x.includes("@")){const[a,b]=x.split("@");return a.slice(0,2)+"•••@"+b}const d=x.replace(/\D/g,"");return d.length>4?d.slice(0,2)+" •• •• "+d.slice(-2):x};
 const ini=n=>(n||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
 const SIDE={
- connexion:["onboarding-acheter","Tout le marché du Burkina, dans votre poche","Retrouvez vos commandes, vos messages et vos favoris sur tous vos appareils."],
- inscription:["onboarding-vendre","Achetez et vendez en toute confiance","Créez votre compte gratuit en 1 minute. Ouvrez votre boutique quand vous voulez."],
- oubli:["onboarding-discuter","On vous aide à retrouver votre compte","Répondez à votre question secrète puis choisissez un nouveau mot de passe."]};
-const BEN=[["truck","Livraison partout au Burkina","ou retrait directement chez le vendeur"],["card","Paiement simple","Orange Money, Moov, Wave ou à la livraison"],["shield","Vendeurs vérifiés","avis clients et protection des achats"],["play","Shopping en direct","achetez pendant les lives de vos boutiques"]];
+ connexion:["auth-connexion","Tout votre marché, dans votre poche","Retrouvez vos commandes, vos messages et vos favoris sur tous vos appareils."],
+ inscription:["auth-inscription","Achetez et vendez en toute confiance","Créez votre compte gratuit en 1 minute. Ouvrez votre boutique quand vous voulez."],
+ oubli:["auth-oubli","On vous aide à retrouver votre compte","Répondez à votre question secrète puis choisissez un nouveau mot de passe."]};
+const BEN=[["truck","Livraison dans votre ville","ou retrait directement chez le vendeur"],["card","Paiement simple",((window.MM_PAYS||["Orange Money","Moov Money","Wave"]).slice(0,3).join(", "))+" ou à la livraison"],["shield","Vendeurs vérifiés","avis clients et protection des achats"],["play","Shopping en direct","achetez pendant les lives de vos boutiques"]];
 const shell=(v,h,p,body,below)=>{const[im,t,s]=SIDE[v];
  return '<div class="au ax ax-'+v+'"><div class="axw">'
- +'<aside class="axside"><a class="axlogo axl-side" data-go="home">'+logo()+'</a><h2>'+t+'</h2><p>'+s+'</p><img src="'+A("assets/onboarding/"+im+".webp")+'" alt="" class="axill">'
+ +'<aside class="axside axphoto"><img src="'+A("assets/auth/"+im+".webp")+'" alt="" class="axbg" fetchpriority="high"><span class="axshade"></span><a class="axlogo axl-side" data-go="home">'+logo()+'</a><h2>'+t+'</h2><p>'+s+'</p>'
  +'<ul class="axben">'+BEN.map(([i,a,b])=>'<li><span>'+I(i,20)+'</span><div><b>'+a+'</b><small>'+b+'</small></div></li>').join("")+'</ul></aside>'
- +'<section class="axmain"><div class="axtop"><button type="button" class="axback" data-axb aria-label="Retour">'+I("back",22)+'</button><a class="axlogo" data-go="home">'+logo()+'</a><a class="axhelp" data-ap="rules">'+I("shield",16)+'<span>Aide<i> et règles</i></span></a></div>'
- +'<div class="axbox"><h1>'+h+'</h1><p class="axsub">'+p+'</p><div class="fc">'+body+'</div>'+(below||"")+'</div>'
- +'<footer class="axft"><span>'+I("lock",14)+' Connexion sécurisée</span><a data-ap="rules">Conditions d’utilisation</a><a data-go="home">Retour au marché</a><span>© '+new Date().getFullYear()+' '+esc(BR)+'</span></footer></section></div></div>'};
-const idField=(v,lab)=>'<label class="fl">'+(lab||"Téléphone ou e-mail")+'<div class="ph2 axph">'+ccSel()+'<input class="fi" id="fid" inputmode="email" autocomplete="username" value="'+esc(v||"")+'" placeholder="70 12 34 56 ou nom@exemple.com"></div></label>';
-const terms='<small class="xlgt axterms">En continuant, vous acceptez les <a data-ap="rules">conditions d’utilisation</a> de '+esc(BR)+'.</small>';
+ +'<section class="axmain"><div class="axtop"><button type="button" class="axback" data-axb aria-label="Retour">'+I("back",22)+'</button><a class="axlogo" data-go="home">'+logo()+'</a><a class="axhelp" href="#v-legal" target="_blank" rel="noopener">'+I("shield",16)+'<span>Aide<i> et règles</i></span></a></div>'
+ +'<div class="axbox">'+(v!="inscription"?'<img class="axmimg" src="'+A("assets/auth/"+im+".webp")+'" alt="">':'')+'<h1>'+h+'</h1><p class="axsub">'+p+'</p><div class="fc">'+body+'</div>'+(below||"")+'</div>'
+ +'<footer class="axft"><span>'+I("lock",14)+' Connexion sécurisée</span><a href="#v-legal~cgu" target="_blank" rel="noopener">Conditions d’utilisation</a><a href="#v-legal~confidentialite" target="_blank" rel="noopener">Confidentialité</a><a data-go="home">Retour au marché</a><span>© '+new Date().getFullYear()+' '+esc(BR)+'</span></footer></section></div></div>'};
+const idField=(v,lab)=>'<label class="fl">'+(lab||"Téléphone ou e-mail")+'<div class="ph2 axph">'+ccSel()+'<input class="fi" id="fid" inputmode="email" autocomplete="username" value="'+esc(v||"")+'" placeholder="'+esc(window.PAYS.ex)+' ou nom@exemple.com"></div></label>';
+const terms='<small class="xlgt axterms">En continuant, vous acceptez les <a href="#v-legal~cgu" target="_blank" rel="noopener">Conditions d’utilisation</a> et la <a href="#v-legal~confidentialite" target="_blank" rel="noopener">Politique de confidentialité</a> de '+esc(BR)+'.</small>';
 
 V.connexion=()=>{const a=AX();
  if(a.step==2&&D.acct[a.key]){const ac=D.acct[a.key],adm=(ac.role||"").startsWith("Admin");
@@ -48,7 +48,7 @@ V.connexion=()=>{const a=AX();
 
 V.inscription=()=>{const r=S.rg=S.rg||{role:"Acheteur",l:"Acheter",step:2},a=AX(),pre=a.id||"";
  const roles=[["Acheteur","cart","Acheter"],["Vendeur","store","Vendre"],["Vendeur","users","Les deux"]];
- return shell("inscription","Créez votre compte",(a.fresh?'<span class="axnote">'+I("sparkles",16)+'<span>Aucun compte avec <b>'+esc(mask(pre))+'</b> pour l’instant : créons-le ensemble en 1 minute.</span></span>':"Rejoignez des milliers d’acheteurs et de vendeurs au Burkina."),
+ return shell("inscription","Créez votre compte",(a.fresh?'<span class="axnote">'+I("sparkles",16)+'<span>Aucun compte avec <b>'+esc(mask(pre))+'</b> pour l’instant : créons-le ensemble en 1 minute.</span></span>':"Rejoignez des milliers d’acheteurs et de vendeurs en Afrique de l’Ouest."),
   '<div class="g2">'+'<label class="fl">Prénom<input class="fi" id="rfn" autocomplete="given-name" placeholder="Awa"></label><label class="fl">Nom<input class="fi" id="rn" autocomplete="family-name" placeholder="Ouédraogo"></label></div>'
   +idField(pre)
   +'<div class="fl">Vous souhaitez<div class="axrole">'+roles.map(([k,i,l])=>'<button type="button" data-axr="'+k+'" data-l="'+l+'" class="'+((r.l||"Acheter")==l?"on":"")+'">'+I(i,18)+l+'</button>').join("")+'</div></div>'
