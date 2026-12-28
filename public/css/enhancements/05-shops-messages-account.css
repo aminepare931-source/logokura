@@ -16,7 +16,7 @@
 .dl{padding:8px 14px 2px;background:var(--bg)}
 .cvb{background:var(--bg)!important}
 .mb.th{background:var(--card)!important;border:1px solid var(--line)}
-@media(max-width:860px){.ac{background:linear-gradient(135deg,#ff6a00,#ff8f3f)!important;border:0!important;border-radius:8px!important;box-shadow:none!important}
+@media(max-width:860px){.ac{background:linear-gradient(135deg,#052773,#1257fa)!important;border:0!important;border-radius:8px!important;box-shadow:none!important}
 .ac *{color:#fff!important}
 .ac .a{background:#fff!important;color:var(--pri)!important}
 .ac div[style*="1.4rem"]{font-size:1.2rem!important}

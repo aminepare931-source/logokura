@@ -32,7 +32,7 @@ const b0=V.boutiques;V.boutiques=()=>mob()?brender():b0();
 /* ---- 04-auth-security.js ---- */
 // Connexion/inscription : captcha, force du mot de passe, règles, blocage
 const EYE='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const WEAK=["12345678","123456789","1234567890","password","motdepasse","azerty123","azertyuiop","qwerty123","00000000","11111111","87654321","abcdefgh","burkina123","marketbf1"];
+const WEAK=["12345678","123456789","1234567890","password","motdepasse","azerty123","azertyuiop","qwerty123","00000000","11111111","87654321","abcdefgh","burkina123","marketbf1","logokura1","logokura123"];
 const SL=["Très faible","Faible","Moyen","Bon","Excellent"];
 const sc=p=>{let s=0;if(p.length>=8)s++;if(p.length>=12)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^\w\s]/.test(p))s++;return Math.min(4,s)};
 const pwErr=p=>{if(p.length<8)return"8 caractères minimum";if(WEAK.includes(p.toLowerCase()))return"Mot de passe trop courant, choisissez-en un autre";if(!(/\d/.test(p)&&/[a-zA-Z]/.test(p)))return"Mélangez des lettres et des chiffres";const f=val("fid").replace(/\s/g,"");if(f&&p.toLowerCase()===f.toLowerCase())return"Ne reprenez pas votre identifiant";return""};

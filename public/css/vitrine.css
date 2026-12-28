@@ -1,6 +1,6 @@
-/* La vitrine de marketBF (/vitrine) — hero plein écran, style « marché chaud, proche, vivant ».
+/* La vitrine de Lôgôkura (/vitrine) — hero plein écran, style « marché chaud, proche, vivant ».
    Structure inspirée d'une vitrine sombre de référence (titre masqué 2 lignes, pilules liquides,
-   3 stats, entrée en cascade) ; tokens et médias adaptés à la marque marketBF. */
+   3 stats, entrée en cascade) ; tokens et médias adaptés à la marque Lôgôkura. */
 
 /* 1 — fond crème forcé : jamais de flash blanc/flash inattendu sur cette page */
 html, body { background: #f7f3ec !important; }
@@ -11,11 +11,11 @@ html.mbf-boot body::before { display: none !important; }
 
 :root {
   --bg: #f7f3ec;
-  --ink: #221a10;
+  --ink: #052773;
   --muted: #6f6558;
   --stat-c: #5d5347;
-  --accent: #ff6a00;
-  --accent-deep: #e55d00;
+  --accent: #fd6f00;
+  --accent-deep: #d65a00;
   --accent-soft: #ffe8d1;
   --border: rgba(34, 26, 16, 0.14);
 
@@ -145,8 +145,8 @@ html { scroll-behavior: smooth; }
   letter-spacing: -0.03em;
   color: var(--ink);
 }
-.logo svg { width: var(--logo-mark); height: var(--logo-mark); flex: none; }
-.logo-suffix { color: var(--accent); font-weight: 800; }
+.logo svg, .logo img { width: var(--logo-mark); height: var(--logo-mark); flex: none; }
+.logo-suffix { color: #1257fa; font-weight: 800; }
 
 #vitrine-nav {
   display: flex;
@@ -219,14 +219,14 @@ html { scroll-behavior: smooth; }
 .btn:hover::after { transform: translateX(130%); }
 
 .btn-solid {
-  background: linear-gradient(180deg, #ff8a2e 0%, #ff6a00 48%, #e55d00 100%);
+  background: linear-gradient(180deg, #ff8a2e 0%, #fd6f00 48%, #d65a00 100%);
   color: #fff;
   border: 1px solid #d95800;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 14px rgba(255,106,0,0.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 6px 14px rgba(253,111,0,0.22);
 }
 .btn-solid:hover {
   background: linear-gradient(180deg, #ffa04e 0%, #ff7a1a 46%, #f06500 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 22px rgba(255,106,0,0.4), 0 8px 18px rgba(255,106,0,0.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 22px rgba(253,111,0,0.4), 0 8px 18px rgba(253,111,0,0.25);
 }
 .btn-ghost {
   background: linear-gradient(135deg, rgba(255,255,255,0.80), rgba(255,244,230,0.60) 50%, rgba(255,214,170,0.40));
@@ -237,7 +237,7 @@ html { scroll-behavior: smooth; }
 .btn-ghost:hover {
   background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,236,215,0.80) 50%, rgba(255,204,153,0.60));
   border-color: rgba(255, 106, 0, 0.7);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 0 20px rgba(255,106,0,0.25);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 0 20px rgba(253,111,0,0.25);
 }
 .header .btn-ghost {
   background: linear-gradient(135deg, rgba(255,255,255,0.85), rgba(255,244,230,0.65) 50%, rgba(255,214,170,0.45));
@@ -246,7 +246,7 @@ html { scroll-behavior: smooth; }
   -webkit-backdrop-filter: blur(14px);
 }
 .header .btn-ghost:hover {
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 0 24px rgba(255,106,0,0.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 0 24px rgba(253,111,0,0.3);
   border-color: rgba(255, 106, 0, 0.75);
 }
 .header-cta { justify-self: end; }
@@ -347,7 +347,7 @@ body.vitrine-menu-open .menu-backdrop {
   width: 15px;
   height: 17px;
   color: var(--accent);
-  filter: drop-shadow(0 0 3px rgba(255,106,0,0.5));
+  filter: drop-shadow(0 0 3px rgba(253,111,0,0.5));
   animation: in-star 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
 }
 .hero h1 {
@@ -504,7 +504,7 @@ body.vitrine-menu-open .menu-backdrop {
   .menu-backdrop { display: none; }
 }
 
-/* ≤900 : mobile (le cœur de marketBF) */
+/* ≤900 : mobile (le cœur de Lôgôkura) */
 @media (max-width: 900px) {
   html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
   :root {

@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-// Le nom « marketBF » est provisoire : le changer ici, dans app/manifest.ts
+// Le nom du site (Lôgôkura) : le changer ici, dans app/manifest.ts
 // et dans la constante BRAND de public/js/legacy/05-catalog-and-helpers.js.
 import { ASSET_VERSION } from "./asset-version";
 
 const BOOT_CSS =
   "html.mbf-boot #mbf-root{visibility:hidden}" +
   "html.mbf-boot body::before{content:'';position:fixed;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;" +
-  "border:4px solid rgba(255,106,0,.2);border-top-color:#ff6a00;border-radius:50%;animation:mbfspin .8s linear infinite;z-index:9999}" +
+  "border:4px solid rgba(18,87,250,.2);border-top-color:#1257fa;border-radius:50%;animation:mbfspin .8s linear infinite;z-index:9999}" +
   "@keyframes mbfspin{to{transform:rotate(360deg)}}";
 // Cloudflare Turnstile : clé de site publique, lue au moment du build (Vercel > Settings > Environment Variables).
 // Vide = le site garde l'ancien petit calcul anti-robot.
@@ -18,11 +18,11 @@ const BOOT_JS =
   "setTimeout(function(){document.documentElement.classList.remove('mbf-boot')},8000);";
 
 export const metadata: Metadata = {
-  title: "marketBF — Le marché en ligne",
-  description: "marketBF : achetez et vendez près de chez vous.",
-  icons: { icon: "/assets/icon-192.png" },
+  title: "Lôgôkura — Le marché en ligne",
+  description: "Lôgôkura : achetez et vendez près de chez vous.",
+  icons: { icon: "/assets/icon-192.png", apple: "/assets/apple-touch-icon.png" },
   openGraph: {
-    title: "marketBF",
+    title: "Lôgôkura",
     description: "Le marché en ligne : produits, boutiques et services près de chez vous.",
   },
 };
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ff6a00",
+  themeColor: "#052773",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

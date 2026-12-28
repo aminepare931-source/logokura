@@ -5,7 +5,7 @@ const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerC
 ["hist","sf","tpl","wd","promos"].forEach(k=>D[k]=D[k]||[]);D.qa=D.qa||{};D.cfg=D.cfg||{};if(D.cfg.com==null)D.cfg.com=5;D.cfg.ban=D.cfg.ban||"";
 const H1=t=>`<h1 style="font-size:2rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px">${t}</h1>`;
 const dlg2=(t,b)=>{const d=document.getElementById("dg");d.innerHTML=`<h2>${t}<button data-s2="x" aria-label="Fermer">${I("x",20)}</button></h2>${b}`;if(!d.open)d.showModal()};
-const printDoc=h=>{const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0";document.body.append(f);const w=f.contentWindow;w.document.write(`<html><head><meta charset="utf-8"><title>${BRAND}</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#0f1b3d}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}h1{margin:0 0 4px}</style></head><body>${h}</body></html>`);w.document.close();setTimeout(()=>{w.focus();w.print();setTimeout(()=>f.remove(),3000)},300)};
+const printDoc=h=>{const f=document.createElement("iframe");f.style.cssText="position:fixed;width:0;height:0;border:0";document.body.append(f);const w=f.contentWindow;w.document.write(`<html><head><meta charset="utf-8"><title>${BRAND}</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#052773}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}h1{margin:0 0 4px}</style></head><body>${h}</body></html>`);w.document.close();setTimeout(()=>{w.focus();w.print();setTimeout(()=>f.remove(),3000)},300)};
 const qr=u=>{const q=qrcode(0,"M");q.addData(u);q.make();return q.createSvgTag(5)};
 const own=()=>D.user&&D.user.role!="Acheteur";
 
@@ -22,7 +22,7 @@ window.addEventListener("hashchange",route);
 const seo=()=>{const p=S.view=="produit"&&prod(S.rid);document.title=(p?p.n+" — ":S.view=="boutique"?S.rid+" — ":S.view=="rayon"?rn(S.rid)+" — ":"")+BRAND;let m=document.querySelector('meta[name=description]');if(!m){m=document.createElement("meta");m.name="description";document.head.append(m)}m.content=p?(MBF.desc?MBF.desc(p):p.n):`${BRAND} : achetez et vendez près de chez vous.`};
 
 /* ===== Suggestions, historique, populaires, voix (21-25) ===== */
-const sg=document.createElement("div");sg.id="sgl";sg.style.cssText="position:absolute;z-index:45;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px #0f1b3d22;padding:8px;display:none";document.body.append(sg);
+const sg=document.createElement("div");sg.id="sgl";sg.style.cssText="position:absolute;z-index:45;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px #05277322;padding:8px;display:none";document.body.append(sg);
 const pop=()=>{const c={};D.hist.forEach(x=>c[x]=(c[x]||0)+1);return[...new Set([...Object.keys(c).sort((a,b)=>c[b]-c[a]),"samsung","drone","wax","karité","moto"])].slice(0,4)};
 const sgShow=()=>{const q=document.getElementById("q");if(!q)return;const v=q.value.trim().toLowerCase(),r=q.getBoundingClientRect(),it=[],seen=new Set(),add=(i,t,l)=>{if(!seen.has(t)&&it.length<8){seen.add(t);it.push([i,t,l])}};
  if(!v){D.hist.slice(0,4).forEach(x=>add("clock",x,"Récent"));pop().forEach(x=>add("trend",x,"Populaire"))}

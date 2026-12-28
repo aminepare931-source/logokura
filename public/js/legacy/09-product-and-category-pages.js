@@ -1,14 +1,14 @@
 (()=>{
 const{V,D,esc}=window.MBF;
 ASSETS["assets/produits/tel.webp"]="assets/rayons/rayon-telephones.webp";
-P.push({id:10,n:"Smartphone 5G · 128 Go",r:"telephones",p:135000,v:"Faso Tech",c:"Ouagadougou",s:4.8,i:"tel",g:1,min:5,st:["128 Go","256 Go"],col:["#0f1b3d","#1f4fe0","#16a34a"]});
-const ex={2:{col:["#3b2a20","#0f1b3d"]},6:{g:1,min:5,col:["#0f1b3d","#94a3b8","#f97316"]},8:{t:"Occasion",col:["#e2e8f0","#0f1b3d"]},9:{g:1,min:5,col:["#0f1b3d","#16a34a"]}};
+P.push({id:10,n:"Smartphone 5G · 128 Go",r:"telephones",p:135000,v:"Faso Tech",c:"Ouagadougou",s:4.8,i:"tel",g:1,min:5,st:["128 Go","256 Go"],col:["#052773","#1257fa","#16a34a"]});
+const ex={2:{col:["#3b2a20","#052773"]},6:{g:1,min:5,col:["#052773","#94a3b8","#f97316"]},8:{t:"Occasion",col:["#e2e8f0","#052773"]},9:{g:1,min:5,col:["#052773","#16a34a"]}};
 P.forEach(p=>Object.assign(p,ex[p.id]||{}));
 const tp=(p,q)=>p.wh&&p.wh.length==2?(q>=p.wh[1].min?p.wh[1].price:q>=p.wh[0].min?p.wh[0].price:p.p):Math.round(p.p*(q>=50?.8:q>=10?.9:1));
 const ini=n=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
 const st=document.createElement("style");
 st.textContent=`.pg{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
-.rb{border-radius:24px;padding:40px 32px;color:#fff;background:linear-gradient(120deg,#1f4fe0,#4f7bff);position:relative;overflow:hidden;margin-bottom:18px}
+.rb{border-radius:24px;padding:40px 32px;color:#fff;background:linear-gradient(120deg,#1257fa,#4f7bff);position:relative;overflow:hidden;margin-bottom:18px}
 .rb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.16;filter:blur(2px)}.rb>div{position:relative}
 .tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.tb button{padding:9px 18px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600}.tb button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .tb select{margin-left:auto;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx)}

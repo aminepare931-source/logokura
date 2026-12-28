@@ -5,7 +5,7 @@ import { ASSET_VERSION } from "../asset-version";
 export const dynamic = "force-static";
 
 export const metadata = {
-  title: "marketBF — La vitrine",
+  title: "Lôgôkura — La vitrine",
   description:
     "Le marché en ligne de l’Afrique de l’Ouest : achetez, vendez et suivez les directs, près de chez vous.",
 };
@@ -73,24 +73,7 @@ const SPARKLE_PATH =
   "M12 2.6C12.55 2.6 12.88 3.15 13.08 4.7c.62 4.7 1.52 5.6 6.22 6.22 1.55.2 2.1.53 2.1 1.08s-.55.88-2.1 1.08c-4.7.62-5.6 1.52-6.22 6.22-.2 1.55-.53 2.1-1.08 2.1s-.88-.55-1.08-2.1c-.62-4.7-1.52-5.6-6.22-6.22C3.15 12.88 2.6 12.55 2.6 12s.55-.88 2.1-1.08c4.7-.62 5.6-1.52 6.22-6.22C11.12 3.15 11.45 2.6 12 2.6Z";
 
 function LogoMark() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#ff6a00" />
-      <path
-        d="M8.6 8.2V7a3.4 3.4 0 0 1 6.8 0v1.2"
-        stroke="#ffffff"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M6.9 8.2h10.2l-.9 9.3a1.8 1.8 0 0 1-1.8 1.6H9.6a1.8 1.8 0 0 1-1.8-1.6l-.9-9.3Z"
-        fill="#ffffff"
-      />
-      <circle cx="10.4" cy="12.6" r="0.95" fill="#ff6a00" />
-      <circle cx="13.6" cy="12.6" r="0.95" fill="#ff6a00" />
-    </svg>
-  );
+  return <img src="/assets/brand/logokura-icone.png" alt="" aria-hidden="true" width="24" height="24" />;
 }
 
 export default function VitrinePage() {
@@ -115,9 +98,9 @@ export default function VitrinePage() {
           <div className="menu-backdrop" id="menu-backdrop"></div>
 
           <header className="header">
-            <a className="logo appear appear--scale" style={d("0.08s")} href="/" aria-label="marketBF, accueil">
+            <a className="logo appear appear--scale" style={d("0.08s")} href="/" aria-label="Lôgôkura, accueil">
               <LogoMark />
-              <span>market<span className="logo-suffix">BF</span></span>
+              <span>Lôgô<span className="logo-suffix">kura</span></span>
             </a>
 
             <nav id="vitrine-nav" aria-label="Principale">
@@ -128,7 +111,7 @@ export default function VitrinePage() {
             </nav>
 
             <a className="btn btn-ghost header-cta appear appear--scale" style={d("0.34s")} href="#vendre">
-              Vendre sur marketBF
+              Vendre sur Lôgôkura
             </a>
             <button
               className="burger appear appear--scale"

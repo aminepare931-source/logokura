@@ -19,4 +19,4 @@
 #app>div[style*="margin:20px 0 24px"] b{width:24px!important;height:24px!important;font-size:.7rem!important;flex:none}
 }
 .bn button.pub{color:var(--pri)!important;font-weight:700}
-.bn button.pub i{background:linear-gradient(135deg,#ff6a00,#ff9a3c);color:#fff;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;margin-top:-20px;box-shadow:0 4px 12px #ff6a0066}
+.bn button.pub i{background:linear-gradient(135deg,#fd6f00,#ffa24d);color:#fff;border-radius:50%;width:46px;height:46px;display:grid;place-items:center;margin-top:-20px;box-shadow:0 4px 12px #fd6f0066}
