@@ -2401,7 +2401,7 @@ const foot=()=>{const P=window.PAYS||{},L=LG(),f=id=>{const d=L.find(x=>x.id==id
 const putFoot=()=>{let el=document.getElementById("sfoot");const sh=document.querySelector(".shell");if(!sh)return;
  if(!el){el=document.createElement("footer");el.id="sfoot";el.className="sfoot";sh.insertAdjacentElement("afterend",el)}
  const k=(window.PAYS||{}).code+"|"+LG().length;if(el.dataset.k!=k){el.innerHTML=foot();el.dataset.k=k}
- el.hidden=["chat","vendeur","live","admin"].includes(S.view)};
+ el.hidden=(S.view||"home")!="home"};
 
 /* ── Choix du pays ── */
 const paysDlg=()=>{let d=document.getElementById("xpays");const P=window.MBF_PAYS||{},cur=(window.PAYS||{}).code;
@@ -2462,7 +2462,7 @@ const pmImg=(s,c)=>'<img src="'+PM(s)+'" alt="" class="'+c+'" width="'+s+'" heig
 // 1. À côté du logo
 const pmLogo=()=>{const l=$q("logo");if(!l||document.querySelector(".lkm-hd"))return;const box=l.parentElement;if(box)box.insertAdjacentHTML("afterend",'<span class="lkm-hd" aria-hidden="true">'+pmImg(96,"")+"</span>")};
 // 2. Devant les titres des sections de l'accueil
-const pmTitres=()=>{if((S.view||"home")!="home")return;app.querySelectorAll("h2:not([data-lkm])").forEach((h,i)=>{if(h.closest("footer,.footer,.site-footer,.lk-footer,.lkb,dialog,.lkm-as"))return;h.dataset.lkm=1;const t='<span class="lkm-t lkm-p'+(i%4)+'" aria-hidden="true">'+pmImg(96,"")+"</span>";
+const pmTitres=()=>{if((S.view||"home")!="home")return;app.querySelectorAll("h2:not([data-lkm])").forEach((h,i)=>{if(h.closest(".lkb,dialog,.lkm-as"))return;h.dataset.lkm=1;const t='<span class="lkm-t lkm-p'+(i%4)+'" aria-hidden="true">'+pmImg(96,"")+"</span>";
   // Le titre peut être une ligne flex (titre + « Tout voir ») : la pintade reste collée au texte du titre.
   const tn=[...h.childNodes].find(n=>n.nodeType==3&&n.textContent.trim());
   if(tn){const w=document.createElement("span");w.className="lkm-w";h.insertBefore(w,tn);w.insertAdjacentHTML("afterbegin",t);w.appendChild(tn)}else h.insertAdjacentHTML("afterbegin",t)})};
@@ -2488,6 +2488,7 @@ const pmSt=()=>{if(!document.body)return setTimeout(pmSt,200);pmAs();new Mutatio
 pmSt();
 }
 })();
+
 
 
 
