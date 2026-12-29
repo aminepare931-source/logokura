@@ -34,7 +34,7 @@ const foot=()=>{const P=window.PAYS||{},L=LG(),f=id=>{const d=L.find(x=>x.id==id
 const putFoot=()=>{let el=document.getElementById("sfoot");const sh=document.querySelector(".shell");if(!sh)return;
  if(!el){el=document.createElement("footer");el.id="sfoot";el.className="sfoot";sh.insertAdjacentElement("afterend",el)}
  const k=(window.PAYS||{}).code+"|"+LG().length;if(el.dataset.k!=k){el.innerHTML=foot();el.dataset.k=k}
- el.hidden=["chat","vendeur","live","admin"].includes(S.view)};
+ el.hidden=(S.view||"home")!="home"};
 
 /* ── Choix du pays ── */
 const paysDlg=()=>{let d=document.getElementById("xpays");const P=window.MBF_PAYS||{},cur=(window.PAYS||{}).code;
