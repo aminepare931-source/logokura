@@ -77,10 +77,21 @@ et accessible à l'adresse `/boutique/123`. La page d'accueil existante n'est pa
 - **Netlify** : importer le dépôt, Next.js est détecté automatiquement.
 - GitHub Pages ne fait plus l'affaire tel quel : il ne sait pas compiler Next.js.
 
+### Variables d'environnement (Vercel > Settings > Environment Variables)
+
+| Variable | Rôle | Sans elle |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Adresse publique du site | — |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` | Anti-robot Cloudflare Turnstile | petit calcul anti-robot à la place |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Connexion / inscription avec Google (client OAuth **Web** créé dans Google Cloud Console ; origines autorisées : `https://logokura.vercel.app` et `http://localhost:3000`) | bouton Google masqué, connexion par e-mail ou téléphone uniquement |
+
+Après avoir ajouté ou modifié une variable `NEXT_PUBLIC_*`, relancez un déploiement (elle est intégrée au moment du build).
+
 ## Limites actuelles (à connaître)
 
 - **Pas de serveur** : comptes, annonces, commandes et messages sont enregistrés dans le navigateur (`localStorage`) de chaque appareil.
   Deux personnes ne voient donc pas les mêmes données. Les mots de passe, le captcha et le blocage après 5 essais sont gérés côté navigateur : ce sont des garde-fous, pas une vraie sécurité.
+  Pour Google, le jeton d'identité est bien vérifié côté serveur (`/api/auth/google`) avant de créer le compte local : l'adresse e-mail est authentique, mais le compte reste sur l'appareil.
 - **Shopping en direct** : la vidéo passe en WebRTC entre onglets du même navigateur (démo). Pour des lives publics, il faut un service de streaming (LiveKit, Agora, Cloudflare Stream…) et un serveur.
 - Les produits ajoutés pendant un direct (nom, prix, photo) ne sont pas des annonces du catalogue : le client écrit « Je le veux » au vendeur.
 

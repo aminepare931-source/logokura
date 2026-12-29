@@ -42,9 +42,10 @@ const paysDlg=()=>{let d=document.getElementById("xpays");const P=window.MBF_PAY
  d.innerHTML='<form method="dialog"><header><b>Choisissez votre pays</b><button class="ic" value="x" aria-label="Fermer">'+I("x",18)+'</button></header><p>Les villes, la livraison et les moyens de paiement s’adaptent au pays choisi. Tous les prix sont en franc CFA.</p><div class="xpl">'
  +Object.entries(P).map(([k,p])=>'<button type="button" class="xpi'+(k==cur?" on":"")+'" data-pays="'+k+'"><em>'+p.f+'</em><span><b>'+p.n+'</b><small>'+p.mm.slice(0,3).join(" · ")+'</small></span>'+(k==cur?I("check",18):"")+'</button>').join("")+'</div></form>';
  d.showModal()};
-document.addEventListener("click",e=>{const t=e.target.closest("[data-lg],[data-lgs],[data-pays],[data-pays-open],#lgpr");if(!t)return;
+// Sélecteur précis : <html> porte data-pays (01-cities.js) et ne doit pas être pris pour un bouton.
+document.addEventListener("click",e=>{const t=e.target.closest("[data-lg],[data-lgs],button[data-pays],[data-pays-open],#lgpr");if(!t)return;
  if(t.matches("[data-pays-open]")){e.preventDefault();paysDlg();return}
- if(t.dataset.pays){const k=t.dataset.pays;if(k==(window.PAYS||{}).code){document.getElementById("xpays").close();return}window.setPays&&window.setPays(k);return}
+ if(t.dataset.pays){const k=t.dataset.pays;if(k==(window.PAYS||{}).code){const d=document.getElementById("xpays");if(d)d.close();return}window.setPays&&window.setPays(k);return}
  if(t.id=="lgpr"){window.print();return}
  if(t.dataset.lgs){const s=document.getElementById("lg-"+t.dataset.lgs);if(s){s.scrollIntoView({behavior:"smooth",block:"start"});const dd=t.closest("details");if(dd)dd.open=false}return}
  e.preventDefault();e.stopPropagation();go("legal",t.dataset.lg);window.scrollTo(0,0)},true);

@@ -78,7 +78,7 @@ sec:[
 ["Responsable du traitement","Le responsable du traitement est {S}, {SIEGE}. Pour toute question relative à vos données, contactez notre référent à la protection des données : {DPO}."],
 ["Données que nous collectons",tb(["Catégorie","Exemples","Source"],[
  ["Identité et contact","prénom, nom, numéro de téléphone, e-mail, ville, quartier, adresse de livraison","vous"],
- ["Compte et sécurité","identifiant, mot de passe (stocké sous forme chiffrée), question secrète, historique de connexion, appareil","vous et votre appareil"],
+ ["Compte et sécurité","identifiant, e-mail, numéro de téléphone (facultatif), mot de passe (stocké sous forme chiffrée), nom et photo de profil transmis par Google si vous utilisez « Continuer avec Google », historique de connexion, appareil","vous et votre appareil"],
  ["Vendeurs","nom de boutique, justificatifs d’identité et d’entreprise, coordonnées de versement","vous"],
  ["Commandes et paiements","produits achetés, montants, moyen de paiement, références de transaction Mobile Money (jamais votre code secret)","vous, vendeurs, prestataires de paiement"],
  ["Communications","messages échangés avec les vendeurs et le service client, réclamations, avis","vous"],

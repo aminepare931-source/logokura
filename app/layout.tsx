@@ -13,6 +13,9 @@ const BOOT_CSS =
 // Cloudflare Turnstile : clé de site publique, lue au moment du build (Vercel > Settings > Environment Variables).
 // Vide = le site garde l'ancien petit calcul anti-robot.
 const TS_JS = `window.__TS_KEY=${JSON.stringify(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "")};`;
+// Google : identifiant client OAuth public (créé dans Google Cloud Console, ajouté dans Vercel).
+// Vide = le bouton « Continuer avec Google » est masqué et aucun script Google n'est chargé.
+const GOOGLE_JS = `window.__GOOGLE_CLIENT_ID=${JSON.stringify(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "")};`;
 const BOOT_JS =
   "document.documentElement.classList.add('mbf-boot');" +
   "setTimeout(function(){document.documentElement.classList.remove('mbf-boot')},8000);";
@@ -44,7 +47,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             n'ont pas fini de construire la page, pour éviter l'affichage « qui saute » au démarrage.
             La classe mbf-boot est retirée à la fin de legacy/shell.html (sécurité : au plus tard après 8 s). */}
         <style dangerouslySetInnerHTML={{ __html: BOOT_CSS }} />
-        <script dangerouslySetInnerHTML={{ __html: BOOT_JS + TS_JS }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT_JS + TS_JS + GOOGLE_JS }} />
         <link rel="stylesheet" href={`/css/fonts.css?v=${ASSET_VERSION}`} />
         <link rel="stylesheet" href={`/css/base.css?v=${ASSET_VERSION}`} />
       </head>

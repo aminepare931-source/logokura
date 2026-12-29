@@ -1,4 +1,4 @@
-﻿/* FICHIER GÉNÉRÉ par build.mjs : ne le modifiez pas à la main.
+/* FICHIER GÉNÉRÉ par build.mjs : ne le modifiez pas à la main.
    Modifiez les fichiers de src/enhancements/ puis lancez « npm run build:legacy ». */
 (()=>{
 /* ---- 00-core.js ---- */
@@ -58,15 +58,14 @@ const addGuard=(tos)=>{if($q("xcap"))return;const btn=document.querySelector(".a
 const RULES=["Publiez uniquement des annonces vraies : photos réelles, prix exact, état du produit décrit honnêtement.","Sont interdits : armes, drogues, médicaments sans autorisation, produits volés ou contrefaits, animaux protégés, contenus choquants ou illégaux.","Respectez les autres membres : pas d’insultes, de harcèlement ni de menaces.","Évitez les arnaques : ne payez jamais d’avance à un inconnu sans garantie, et privilégiez la remise en main propre dans un lieu public.",BR+" met en relation acheteurs et vendeurs. Le paiement et la livraison se règlent directement entre vous ; chacun reste responsable de ses transactions.","Protégez votre compte : gardez votre mot de passe secret et ne le partagez avec personne, même pas avec "+BR+".","Ne partagez pas les données personnelles d’autrui (téléphone, adresse, photos) sans son accord.","Vous avez 18 ans ou plus, ou l’accord d’un parent ou tuteur.","En cas de non-respect, une annonce peut être retirée et un compte suspendu."];
 const RD=document.createElement("dialog");RD.id="xrules";RD.innerHTML='<div class="xr"><h2>Règles et conditions d’utilisation</h2><ol>'+RULES.map(r=>"<li>"+r+"</li>").join("")+'</ol><div class="xb"><button type="button" class="btn o" data-ap="rclose">Fermer</button><button type="button" class="btn" data-ap="raccept">J’ai lu et j’accepte</button></div></div>';document.body.append(RD);
 const genPw=()=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*?",a=new Uint32Array(14);crypto.getRandomValues(a);let p=[...a].map(n=>c[n%c.length]).join("");if(!/[A-Z]/.test(p)||!/\d/.test(p)||!/[^\w]/.test(p))p="Mk"+p.slice(2,12)+"7#";return p};
-const IDS={fid:"username",fpw:"current-password",rw:"new-password",rw2:"new-password",np:"new-password",np2:"new-password",rfn:"given-name",rn:"family-name"};
+const IDS={fid:"username",fpw:"current-password",rw:"new-password",rw2:"new-password",rfn:"given-name",rn:"family-name"};
 const authpro=()=>{if(!app.querySelector(".au"))return;
  Object.entries(IDS).forEach(([k,v])=>{const e=$q(k);if(e&&!e.autocomplete)e.autocomplete=v});
  const v=S.view;
  if(v=="inscription"){const f=app.querySelector(".fc"),n=$q("rw")?2:1;if(f&&!f.querySelector(".xstp")){const t=f.querySelector(".atabs");if(t)t.insertAdjacentHTML("afterend",'<small class="xstp">Étape '+n+' sur 2 · '+(n==1?"Votre profil":"Vos informations")+'</small>')}
   if($q("rw")){addMeter("rw");addConfirm("rw","rw2");addGuard(true);upM("rw")}}
- if(v=="oubli"){if($q("fa"))addGuard(false);if($q("np")){addMeter("np");addConfirm("np","np2");upM("np")}}
  if(v=="connexion"){if(LK.n>=2||TSK)addGuard(false);const f=app.querySelector(".fc");if(f&&!f.querySelector(".xlgt"))f.insertAdjacentHTML("beforeend",'<small class="xlgt">En vous connectant, vous acceptez les <a href="#v-legal~cgu" target="_blank" rel="noopener">Conditions d’utilisation</a> et la <a href="#v-legal~confidentialite" target="_blank" rel="noopener">Politique de confidentialité</a>.</small>')}
- ["fpw","rw","rw2","np","np2"].forEach(id=>{const i=$q(id);if(i&&i.type=="password"&&!i.parentElement.classList.contains("xpw")){const w=document.createElement("div");w.className="xpw";i.before(w);w.append(i);w.insertAdjacentHTML("beforeend",'<button type="button" class="xeye" data-eye aria-label="Afficher ou masquer le mot de passe">'+EYE+'</button><small class="xcaps" hidden>Verrouillage majuscules activé</small>')}else if(i&&i.parentElement.classList.contains("xpw")&&!i.parentElement.querySelector(".xeye"))0});
+ ["fpw","rw","rw2"].forEach(id=>{const i=$q(id);if(i&&i.type=="password"&&!i.parentElement.classList.contains("xpw")){const w=document.createElement("div");w.className="xpw";i.before(w);w.append(i);w.insertAdjacentHTML("beforeend",'<button type="button" class="xeye" data-eye aria-label="Afficher ou masquer le mot de passe">'+EYE+'</button><small class="xcaps" hidden>Verrouillage majuscules activé</small>')}else if(i&&i.parentElement.classList.contains("xpw")&&!i.parentElement.querySelector(".xeye"))0});
  if(!mob()&&!app.querySelector(".au :focus")){const f=app.querySelector(".au input[id]:not([type=checkbox]):not(#xhp)");if(f)f.focus({preventScroll:true})}};
 document.addEventListener("click",e=>{const eye=e.target.closest("[data-eye]");if(eye){e.preventDefault();const i=eye.parentElement.querySelector("input");i.type=i.type=="password"?"text":"password";eye.classList.toggle("xon",i.type=="text");return}
  const ap=e.target.closest("[data-ap]");if(ap){e.preventDefault();const k=ap.dataset.ap;
@@ -76,13 +75,11 @@ document.addEventListener("click",e=>{const eye=e.target.closest("[data-eye]");i
   return}
  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
  if(a=="rdone"&&$q("rw2")){if(val("xhp"))return e.stopImmediatePropagation();if(Date.now()-T0<1500)return block(e,[["xcap","Veuillez patienter une seconde puis réessayez"]]);
-  block(e,[["rfn",val("rfn").trim()?"":"Entrez votre prénom"],["rn",val("rn").trim()?"":"Entrez votre nom"],["fid",(()=>{const x=val("fid").trim();if(!x)return"Entrez votre téléphone ou e-mail";if(x.includes("@"))return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x)?"":"Adresse e-mail invalide";return/^\d{8,12}$/.test(x.replace(/[\s.-]/g,""))?"":"Numéro invalide (ex : 70 12 34 56)"})()],["rw",pwErr(val("rw"))],["rw2",val("rw2")===val("rw")?"":"Les mots de passe ne correspondent pas"],["ra",val("ra").trim().length>=3?"":"Réponse de 3 caractères minimum"],["xtos",$q("xtos").checked?"":"Vous devez accepter les règles pour continuer"],["xcap",capErr()]])}
+  block(e,[["rfn",val("rfn").trim()?"":"Entrez votre prénom"],["rn",val("rn").trim()?"":"Entrez votre nom"],["fid",(()=>{const x=val("fid").trim();if(!x)return"Entrez votre e-mail ou votre numéro de téléphone";if(x.includes("@"))return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x)?"":"Adresse e-mail invalide";return/^\d{8,12}$/.test(x.replace(/[\s.-]/g,""))?"":"Numéro invalide (ex : 70 12 34 56)"})()],["rw",pwErr(val("rw"))],["rw2",val("rw2")===val("rw")?"":"Les mots de passe ne correspondent pas"],["xtos",$q("xtos").checked?"":"Vous devez accepter les règles pour continuer"],["xcap",capErr()]])}
  else if(a=="login"){const s=Math.ceil((LK.until-Date.now())/1000);if(s>0)return block(e,[["fpw","Trop de tentatives. Réessayez dans "+s+" s"]]);
   block(e,[["fid",val("fid").trim()?"":"Entrez votre identifiant"],["fpw",val("fpw")?"":"Entrez votre mot de passe"],["xcap",$q("xcap")?capErr():""]])}
- else if(a=="verif"&&$q("xcap")){if(val("xhp"))return e.stopImmediatePropagation();block(e,[["fid",val("fid").trim()?"":"Entrez votre identifiant"],["fa",val("fa").trim()?"":"Entrez votre réponse"],["xcap",capErr()]])}
- else if(a=="reset"&&$q("np2")){block(e,[["np",pwErr(val("np"))],["np2",val("np2")===val("np")?"":"Les mots de passe ne correspondent pas"]])}
 },true);
-document.addEventListener("input",e=>{const t=e.target,id=t.id;if(!id)return;if(id)fe(id,"");if(id=="rw"||id=="np")upM(id);if(id=="rw"||id=="rw2")upC("rw","rw2");if(id=="np"||id=="np2")upC("np","np2");
+document.addEventListener("input",e=>{const t=e.target,id=t.id;if(!id)return;if(id)fe(id,"");if(id=="rw")upM("rw");if(id=="rw"||id=="rw2")upC("rw","rw2");
  if(t.type=="password")document.querySelectorAll(".xmm").length||0});
 document.addEventListener("focusout",e=>{const t=e.target;if(t.id=="rfn"||t.id=="rn")t.value=t.value.trim().toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())});
 ["keydown","keyup"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t.type!="password"||!e.getModifierState)return;const c=t.parentElement.querySelector(".xcaps");if(c)c.hidden=!e.getModifierState("CapsLock")}));
@@ -296,7 +293,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-xk]");if(!
 const XI={help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 17h.01"/>',gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M8 8a2.5 2.5 0 1 1 4-2c0 1-1 2-4 2zm8 0a2.5 2.5 0 1 0-4-2c0 1 1 2 4 2z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v5H4zM17 14h3v5h-3z"/>',cmp:'<path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>'};
 const xi=(n,s)=>{s=s||22;return XI[n]?'<svg class="i" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+XI[n]+'</svg>':I(n,s)};
 const gov=v=>{const b=document.createElement("button");b.dataset.go=v;document.body.append(b);b.click();b.remove()};
-const FAQ=[["Comment passer une commande ?","Ajoutez le produit au panier, puis envoyez votre demande au vendeur. Le paiement et la livraison se règlent directement avec lui."],["Comment contacter un vendeur ?","Sur la fiche produit, touchez « Discuter ici » : la discussion s’ouvre avec le vendeur. Vous devez être connecté."],["Comment publier une annonce ?","Avec un compte vendeur, touchez « Publier », choisissez un rayon, remplissez les informations et ajoutez vos photos."],["J’ai oublié mon mot de passe","Sur la page de connexion, touchez « Mot de passe oublié » puis répondez à votre question secrète."],["Qu’est-ce que le prix de gros ?","Certains vendeurs proposent des prix dégressifs : plus vous commandez de pièces, plus le prix à la pièce baisse."],["Comment éviter les arnaques ?","Ne payez jamais d’avance à un inconnu, rencontrez le vendeur dans un lieu public et vérifiez le produit avant de payer."],["Où sont enregistrées mes données ?","Sur cet appareil. Pensez à exporter une sauvegarde dans Paramètres › Données et confidentialité."]];
+const FAQ=[["Comment passer une commande ?","Ajoutez le produit au panier, puis envoyez votre demande au vendeur. Le paiement et la livraison se règlent directement avec lui."],["Comment contacter un vendeur ?","Sur la fiche produit, touchez « Discuter ici » : la discussion s’ouvre avec le vendeur. Vous devez être connecté."],["Comment publier une annonce ?","Avec un compte vendeur, touchez « Publier », choisissez un rayon, remplissez les informations et ajoutez vos photos."],["J’ai oublié mon mot de passe","Sur la page de connexion, touchez « Mot de passe oublié » pour retrouver votre compte avec Google. Un compte créé avec un e-mail et un mot de passe se reconnecte avec ce mot de passe : l’assistance ne l’envoie jamais par message."],["Qu’est-ce que le prix de gros ?","Certains vendeurs proposent des prix dégressifs : plus vous commandez de pièces, plus le prix à la pièce baisse."],["Comment éviter les arnaques ?","Ne payez jamais d’avance à un inconnu, rencontrez le vendeur dans un lieu public et vérifiez le produit avant de payer."],["Où sont enregistrées mes données ?","Sur cet appareil. Pensez à exporter une sauvegarde dans Paramètres › Données et confidentialité."]];
 const mkd=(id,html)=>{const d=document.createElement("dialog");d.id=id;d.innerHTML='<div class="xr">'+html+'<div class="xb"><button type="button" class="btn" data-xm="close">Fermer</button></div></div>';d.addEventListener("click",e=>{if(e.target==d)d.close()});document.body.append(d);return d};
 const HD=mkd("xhelp",'<h2>Centre d’aide</h2><div class="xfaq">'+FAQ.map(([q,a])=>"<details><summary>"+q+"</summary><p>"+a+"</p></details>").join("")+"</div>");
 const AD=mkd("xabout",'<h2>À propos de '+BR+'</h2><p class="xabt">'+BR+' est le marché en ligne de l’Afrique de l’Ouest : achetez et vendez près de chez vous, produits, boutiques et services.</p><p class="xabt"><b>Version 1.0</b><br>Vos données (compte, annonces, commandes) sont enregistrées sur votre appareil.</p>');
@@ -1979,27 +1976,30 @@ document.addEventListener("click",e=>{if(e.target.closest('[data-zl="tools"]')){
 /* ---- 31-auth-pro.js ---- */
 // Connexion et inscription façon grandes plateformes (Jumia, Amazon, AliExpress) — décembre 2026.
 // • Page dédiée plein écran : plus d'en-tête ni de barre du bas, juste le logo, un retour et l'aide.
-// • Connexion en deux temps : on saisit d'abord son téléphone ou e-mail, puis le mot de passe.
+// • Connexion en deux temps : on saisit d'abord son e-mail ou son téléphone, puis le mot de passe.
 //   Si aucun compte n'existe pour cet identifiant, on passe directement à l'inscription, identifiant déjà rempli.
-// • Inscription sur une seule page (profil, rôle acheteur/vendeur, mot de passe, récupération du compte).
+// • Inscription sur une seule page (profil, rôle acheteur/vendeur, mot de passe). L'e-mail suffit : le téléphone est facultatif.
+// • Connexion / inscription avec Google (bouton officiel) : voir 37-google.js, actif si NEXT_PUBLIC_GOOGLE_CLIENT_ID est configuré.
 // • Sur PC, un panneau illustré à gauche rappelle les avantages ; sur mobile, formulaire seul.
 // Les contrôles de sécurité (force du mot de passe, anti-robot, blocage après échecs) restent ceux de 04-auth-security.js.
 {
 const AV=["connexion","inscription","oubli"];
 const CCL=(()=>{const a=Object.values(window.MBF_PAYS).map(p=>[p.cc,p.f]),c=window.PAYS.cc;return a.filter(x=>x[0]==c).concat(a.filter(x=>x[0]!=c))})();
-const QS=["Quel est le prénom de votre mère ?","Quel est le nom de votre premier animal ?","Dans quelle ville êtes-vous né(e) ?","Quel est le nom de votre école primaire ?"];
 const AX=()=>S.ax=S.ax||{step:1,id:""};
 const logo=()=>{const l=$q("logo");return l&&l.innerHTML.trim()?l.innerHTML:esc(BR)};
-const ccSel=()=>'<select id="cc" class="axcc" aria-label="Indicatif">'+CCL.map(([c,f])=>'<option value="'+c+'">'+f+' '+c+'</option>').join("")+'</select>';
+const ccSel=hide=>'<select id="cc" class="axcc" aria-label="Indicatif"'+(hide?" hidden":"")+'>'+CCL.map(([c,f])=>'<option value="'+c+'">'+f+' '+c+'</option>').join("")+'</select>';
 // même calcul de clé que l'app d'origine (14-account-and-auth.js)
 const keyOf=v=>{v=(v||"").trim().toLowerCase();return v.includes("@")?v:((document.getElementById("cc")||{}).value||"")+v.replace(/\D/g,"")};
-const idErr=x=>{x=(x||"").trim();if(!x)return"Entrez votre numéro de téléphone ou votre e-mail";if(x.includes("@"))return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x)?"":"Adresse e-mail invalide";return/^\d{8,12}$/.test(x.replace(/[\s.-]/g,""))?"":"Numéro invalide (ex : "+window.PAYS.ex+")"};
+const idErr=x=>{x=(x||"").trim();if(!x)return"Entrez votre e-mail ou votre numéro de téléphone";if(x.includes("@"))return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x)?"":"Adresse e-mail invalide";return/^\d{8,12}$/.test(x.replace(/[\s.-]/g,""))?"":"Numéro invalide (ex : "+window.PAYS.ex+")"};
 const mask=x=>{x=x||"";if(x.includes("@")){const[a,b]=x.split("@");return a.slice(0,2)+"•••@"+b}const d=x.replace(/\D/g,"");return d.length>4?d.slice(0,2)+" •• •• "+d.slice(-2):x};
 const ini=n=>(n||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+// Bouton Google : affiché seulement si l'identifiant client OAuth est configuré (37-google.js le remplit).
+const GID=()=>String(window.__GOOGLE_CLIENT_ID||"").trim();
+const gbox=m=>GID()?'<div class="axgoogle"><div class="axor"><span>ou</span></div><div class="gbtn" data-gbtn="'+m+'"></div><small class="axgerr2" data-gerr hidden></small></div>':"";
 const SIDE={
  connexion:["auth-connexion","Tout votre marché, dans votre poche","Retrouvez vos commandes, vos messages et vos favoris sur tous vos appareils."],
  inscription:["auth-inscription","Achetez et vendez en toute confiance","Créez votre compte gratuit en 1 minute. Ouvrez votre boutique quand vous voulez."],
- oubli:["auth-oubli","On vous aide à retrouver votre compte","Répondez à votre question secrète puis choisissez un nouveau mot de passe."]};
+ oubli:["auth-oubli","Retrouvez l’accès à votre compte","Avec Google, pas de question secrète : reconnectez-vous en un clic, sans mot de passe à retenir."]};
 const BEN=[["truck","Livraison dans votre ville","ou retrait directement chez le vendeur"],["card","Paiement simple",((window.MM_PAYS||["Orange Money","Moov Money","Wave"]).slice(0,3).join(", "))+" ou à la livraison"],["shield","Vendeurs vérifiés","avis clients et protection des achats"],["play","Shopping en direct","achetez pendant les lives de vos boutiques"]];
 const shell=(v,h,p,body,below)=>{const[im,t,s]=SIDE[v];
  return '<div class="au ax ax-'+v+'"><div class="axw">'
@@ -2008,20 +2008,23 @@ const shell=(v,h,p,body,below)=>{const[im,t,s]=SIDE[v];
  +'<section class="axmain"><div class="axtop"><button type="button" class="axback" data-axb aria-label="Retour">'+I("back",22)+'</button><a class="axlogo" data-go="home">'+logo()+'</a><a class="axhelp" href="#v-legal" target="_blank" rel="noopener">'+I("shield",16)+'<span>Aide<i> et règles</i></span></a></div>'
  +'<div class="axbox">'+(v!="inscription"?'<img class="axmimg" src="'+A("assets/auth/"+im+".webp")+'" alt="">':'')+'<h1>'+h+'</h1><p class="axsub">'+p+'</p><div class="fc">'+body+'</div>'+(below||"")+'</div>'
  +'<footer class="axft"><span>'+I("lock",14)+' Connexion sécurisée</span><a href="#v-legal~cgu" target="_blank" rel="noopener">Conditions d’utilisation</a><a href="#v-legal~confidentialite" target="_blank" rel="noopener">Confidentialité</a><a data-go="home">Retour au marché</a><span>© '+new Date().getFullYear()+' '+esc(BR)+'</span></footer></section></div></div>'};
-const idField=(v,lab)=>'<label class="fl">'+(lab||"Téléphone ou e-mail")+'<div class="ph2 axph">'+ccSel()+'<input class="fi" id="fid" inputmode="email" autocomplete="username" value="'+esc(v||"")+'" placeholder="'+esc(window.PAYS.ex)+' ou nom@exemple.com"></div></label>';
+const idField=(v,lab)=>'<label class="fl">'+(lab||"E-mail ou téléphone")+'<div class="ph2 axph">'+ccSel((v||"").includes("@"))+'<input class="fi" id="fid" inputmode="email" autocomplete="username" value="'+esc(v||"")+'" placeholder="nom@exemple.com ou '+esc(window.PAYS.ex)+'"></div></label>';
 const terms='<small class="xlgt axterms">En continuant, vous acceptez les <a href="#v-legal~cgu" target="_blank" rel="noopener">Conditions d’utilisation</a> et la <a href="#v-legal~confidentialite" target="_blank" rel="noopener">Politique de confidentialité</a> de '+esc(BR)+'.</small>';
 
 V.connexion=()=>{const a=AX();
- if(a.step==2&&D.acct[a.key]){const ac=D.acct[a.key],adm=(ac.role||"").startsWith("Admin");
+ if(a.step==2&&D.acct[a.key]){const ac=D.acct[a.key],adm=(ac.role||"").startsWith("Admin"),gonly=!!(ac.google&&!ac.pw);
+  const who='<div class="axwho"><span class="axav">'+ini(ac.nom)+'</span><div><b>'+esc(ac.nom||"")+'</b><small>'+esc(mask(ac.email||ac.id||ac.key||""))+'</small></div><button type="button" class="axedit" data-axe="edit">Modifier</button></div>'
+   +'<div hidden><select id="cc">'+CCL.map(([c])=>'<option '+(c==a.cc?"selected":"")+'>'+c+'</option>').join("")+'</select><input id="fid" autocomplete="username" value="'+esc(a.id)+'"><input id="fsp" value="'+(adm?"Administrer":"Acheter")+'"></div>';
+  if(gonly)return shell("connexion","Bon retour"+(ac.prenom?", "+esc(ac.prenom):"")+" !","Ce compte a été créé avec Google. Continuez avec Google pour vous connecter, sans mot de passe.",
+   who+(GID()?'<div class="axnote">'+I("shield",16)+'<span>Google vérifie votre identité en un clic. Aucun mot de passe n’est nécessaire pour ce compte.</span></div>'+gbox("continue_with"):'<div class="axnote">'+I("lock",16)+'<span>La connexion Google n’est pas disponible sur ce site pour le moment. Choisissez « Modifier » pour utiliser un autre identifiant.</span></div>'));
   return shell("connexion","Bon retour"+(ac.prenom?", "+esc(ac.prenom):"")+" !","Entrez votre mot de passe pour continuer.",
-   '<div class="axwho"><span class="axav">'+ini(ac.nom)+'</span><div><b>'+esc(ac.nom||"")+'</b><small>'+esc(mask(a.id))+'</small></div><button type="button" class="axedit" data-axe="edit">Modifier</button></div>'
-   +'<div hidden><select id="cc">'+CCL.map(([c])=>'<option '+(c==a.cc?"selected":"")+'>'+c+'</option>').join("")+'</select><input id="fid" autocomplete="username" value="'+esc(a.id)+'"><input id="fsp" value="'+(adm?"Administrer":"Acheter")+'"></div>'
-   +'<label class="fl"><span class="axlr">Mot de passe<a data-a="oubli">Mot de passe oublié ?</a></span><input class="fi" id="fpw" type="password" autocomplete="current-password" placeholder="Votre mot de passe"></label>'
+   who
+   +'<label class="fl">Mot de passe<input class="fi" id="fpw" type="password" autocomplete="current-password" placeholder="Votre mot de passe"></label>'
    +'<label class="axchk"><input type="checkbox" id="frm" '+(D.rem?"checked":"")+'> Rester connecté et retenir mon identifiant</label>'
-   +'<button class="btn go" data-a="login">Se connecter</button>'+terms)}
+   +'<button class="btn go" data-a="login">Se connecter</button>'+(ac.google?gbox("continue_with"):"")+terms)}
  a.step=1;
- return shell("connexion","Connexion ou inscription","Saisissez votre numéro de téléphone ou votre e-mail pour vous connecter ou créer un compte.",
-  idField(a.id||D.rem||"")+'<button type="button" class="btn axgo" data-axe="next">Continuer</button>'+terms
+ return shell("connexion","Connexion ou inscription","Saisissez votre e-mail ou votre numéro de téléphone pour vous connecter ou créer un compte.",
+  idField(a.id||D.rem||"")+'<button type="button" class="btn axgo" data-axe="next">Continuer</button>'+gbox("continue_with")+terms
   +'<div class="axor"><span>Nouveau sur '+esc(BR)+' ?</span></div><button type="button" class="btn o axalt" data-axe="toreg">Créer un compte gratuit</button>',
   '<div class="axperks"><span>'+I("checks",16)+' Gratuit</span><span>'+I("clock",16)+' 1 minute</span><span>'+I("lock",16)+' Données protégées</span></div>')};
 
@@ -2034,18 +2037,13 @@ V.inscription=()=>{const r=S.rg=S.rg||{role:"Acheteur",l:"Acheter",step:2},a=AX(
   +'<label class="fl axshop" '+(r.role=="Vendeur"?"":"hidden")+'>Nom de votre boutique<input class="fi" id="rs" placeholder="Ex : Boutique Awa Mode"></label>'
   +'<label class="fl">Ville<select class="fi" id="rv">'+window.BF_VILLES.map(c=>'<option '+(c==D.ville?"selected":"")+'>'+c+'</option>').join("")+'</select></label>'
   +'<label class="fl">Mot de passe<input class="fi" id="rw" type="password" autocomplete="new-password" placeholder="Au moins 8 caractères"></label>'
-  +'<fieldset class="axrec"><legend>'+I("lock",16)+' Récupération du compte</legend><small>Elle vous permettra de retrouver votre compte si vous oubliez votre mot de passe.</small>'
-  +'<label class="fl">Question secrète<select class="fi" id="rq">'+QS.map(q=>'<option>'+q+'</option>').join("")+'</select></label><label class="fl">Votre réponse<input class="fi" id="ra" autocomplete="off" placeholder="Votre réponse"></label></fieldset>'
-  +'<button class="btn go" data-a="rdone">Créer mon compte</button>',
+  +'<button class="btn go" data-a="rdone">Créer mon compte</button>'+gbox("signup_with"),
   '<div class="axswitch">Vous avez déjà un compte ? <a data-axe="tolog">Se connecter</a></div>')};
 
-const v0=V.oubli;
-V.oubli=()=>{const f=S.fg=S.fg||{t:0,ok:0};
- if(f.ok)return shell("oubli","Nouveau mot de passe","Choisissez un nouveau mot de passe pour votre compte.",'<label class="fl">Nouveau mot de passe<input class="fi" id="np" type="password" autocomplete="new-password" placeholder="Au moins 8 caractères"></label><button class="btn go" data-a="reset">Enregistrer</button>');
- return shell("oubli","Mot de passe oublié","Retrouvez votre compte grâce à votre question secrète.",
-  idField(AX().id||"")+'<label class="fl">Votre question secrète<select class="fi" id="fq">'+QS.map(q=>'<option>'+q+'</option>').join("")+'</select></label><label class="fl">Votre réponse<input class="fi" id="fa" autocomplete="off" placeholder="Votre réponse"></label>'
-  +'<small class="axtries">'+f.t+'/5 essais utilisés</small><button class="btn go" data-a="verif">Vérifier ma réponse</button>',
-  '<div class="axswitch"><a data-axe="tolog">'+I("back",14)+' Retour à la connexion</a></div>')};
+V.oubli=()=>shell("oubli","Mot de passe oublié ?","Pas de question secrète : avec Google, vous retrouvez votre compte en un clic.",
+ (GID()?'<div class="axnote">'+I("sparkles",16)+'<span>Choisissez le compte Google qui utilise la même adresse e-mail que votre compte '+esc(BR)+' : vous entrez directement, sans mot de passe à retenir.</span></div>'+gbox("continue_with"):'')
+ +'<div class="axnote">'+I("lock",16)+'<span>Votre compte a été créé avec une adresse e-mail et un mot de passe ? Revenez à la connexion pour saisir votre mot de passe. Pour votre sécurité, nous ne pouvons pas vous l’envoyer par message.</span></div>',
+ '<div class="axswitch"><a data-axe="tolog">'+I("back",14)+' Retour à la connexion</a></div>');
 
 // Page plein écran : on masque l'en-tête et la barre du bas, et on oublie l'étape quand on quitte ces pages
 const axTag=()=>{const on=AV.includes(S.view)&&!!app.querySelector(".ax");document.documentElement.classList.toggle("axv",on);if(!AV.includes(S.view)){S.ax=null}
@@ -2067,7 +2065,7 @@ document.addEventListener("click",e=>{
  else if(k=="tolog"){const a=AX(),x=val("fid");if(x&&!idErr(x))a.id=x.trim();a.step=1;a.fresh=0;go("connexion")}
 });
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="fid"&&app.querySelector(".ax [data-axe=next]")){e.preventDefault();e.stopPropagation();goStep()}},true);
-document.addEventListener("input",e=>{if(e.target.id=="fid"&&app.querySelector(".ax")){const m=app.querySelector('.xer[data-e="fid"]');if(m)m.textContent="";e.target.classList.remove("xbad")}});
+document.addEventListener("input",e=>{if(e.target.id=="fid"&&app.querySelector(".ax")){const m=app.querySelector('.xer[data-e="fid"]');if(m)m.textContent="";e.target.classList.remove("xbad");const cc=app.querySelector(".ax select.axcc");if(cc)cc.hidden=e.target.value.includes("@")}});
 }
 
 /* ---- 33-legal-data.js ---- */
@@ -2151,7 +2149,7 @@ sec:[
 ["Responsable du traitement","Le responsable du traitement est {S}, {SIEGE}. Pour toute question relative à vos données, contactez notre référent à la protection des données : {DPO}."],
 ["Données que nous collectons",tb(["Catégorie","Exemples","Source"],[
  ["Identité et contact","prénom, nom, numéro de téléphone, e-mail, ville, quartier, adresse de livraison","vous"],
- ["Compte et sécurité","identifiant, mot de passe (stocké sous forme chiffrée), question secrète, historique de connexion, appareil","vous et votre appareil"],
+ ["Compte et sécurité","identifiant, e-mail, numéro de téléphone (facultatif), mot de passe (stocké sous forme chiffrée), nom et photo de profil transmis par Google si vous utilisez « Continuer avec Google », historique de connexion, appareil","vous et votre appareil"],
  ["Vendeurs","nom de boutique, justificatifs d’identité et d’entreprise, coordonnées de versement","vous"],
  ["Commandes et paiements","produits achetés, montants, moyen de paiement, références de transaction Mobile Money (jamais votre code secret)","vous, vendeurs, prestataires de paiement"],
  ["Communications","messages échangés avec les vendeurs et le service client, réclamations, avis","vous"],
@@ -2409,9 +2407,10 @@ const paysDlg=()=>{let d=document.getElementById("xpays");const P=window.MBF_PAY
  d.innerHTML='<form method="dialog"><header><b>Choisissez votre pays</b><button class="ic" value="x" aria-label="Fermer">'+I("x",18)+'</button></header><p>Les villes, la livraison et les moyens de paiement s’adaptent au pays choisi. Tous les prix sont en franc CFA.</p><div class="xpl">'
  +Object.entries(P).map(([k,p])=>'<button type="button" class="xpi'+(k==cur?" on":"")+'" data-pays="'+k+'"><em>'+p.f+'</em><span><b>'+p.n+'</b><small>'+p.mm.slice(0,3).join(" · ")+'</small></span>'+(k==cur?I("check",18):"")+'</button>').join("")+'</div></form>';
  d.showModal()};
-document.addEventListener("click",e=>{const t=e.target.closest("[data-lg],[data-lgs],[data-pays],[data-pays-open],#lgpr");if(!t)return;
+// Sélecteur précis : <html> porte data-pays (01-cities.js) et ne doit pas être pris pour un bouton.
+document.addEventListener("click",e=>{const t=e.target.closest("[data-lg],[data-lgs],button[data-pays],[data-pays-open],#lgpr");if(!t)return;
  if(t.matches("[data-pays-open]")){e.preventDefault();paysDlg();return}
- if(t.dataset.pays){const k=t.dataset.pays;if(k==(window.PAYS||{}).code){document.getElementById("xpays").close();return}window.setPays&&window.setPays(k);return}
+ if(t.dataset.pays){const k=t.dataset.pays;if(k==(window.PAYS||{}).code){const d=document.getElementById("xpays");if(d)d.close();return}window.setPays&&window.setPays(k);return}
  if(t.id=="lgpr"){window.print();return}
  if(t.dataset.lgs){const s=document.getElementById("lg-"+t.dataset.lgs);if(s){s.scrollIntoView({behavior:"smooth",block:"start"});const dd=t.closest("details");if(dd)dd.open=false}return}
  e.preventDefault();e.stopPropagation();go("legal",t.dataset.lg);window.scrollTo(0,0)},true);
@@ -2484,13 +2483,123 @@ const pmAs=()=>{if(document.querySelector(".lkm-as"))return;
   else if(pmRep[k]){m.textContent=pmRep[k];if(k=="vendre"){const p=$q("pub");if(p)setTimeout(()=>p.click(),900)}}
   else if(k=="aide"){tog(false);HD.showModal()}else if(k=="support"){tog(false);supportGo()}})};
 let pmq=0;const pmRun=()=>{if(pmq)return;pmq=requestAnimationFrame(()=>{pmq=0;try{pmLogo();pmTitres()}catch(e){}})};
-const pmSt=()=>{if(!document.body)return setTimeout(pmSt,200);pmAs();new MutationObserver(pmRun).observe(app,{childList:true,subtree:true});pmRun()};
+const pmSt=()=>{if(!document.body)return setTimeout(pmSt,200);new MutationObserver(pmRun).observe(app,{childList:true,subtree:true});pmRun()};
 pmSt();
 }
+
+/* ---- 37-google.js ---- */
+// Connexion et inscription avec Google (Google Identity Services) — décembre 2026.
+// • Actif dès que NEXT_PUBLIC_GOOGLE_CLIENT_ID est défini (window.__GOOGLE_CLIENT_ID, voir app/layout.tsx).
+//   Sans identifiant client, aucun bouton et aucun script Google n'est chargé.
+// • Le bouton officiel « Continuer avec Google » / « S'inscrire avec Google » est posé dans les blocs
+//   [data-gbtn] des pages de connexion et d'inscription (31-auth-pro.js).
+// • Le jeton d'identité renvoyé par Google est vérifié côté serveur par POST /api/auth/google
+//   (signature, audience, expiration, e-mail vérifié), puis le compte local est créé ou retrouvé
+//   avec cette adresse e-mail — sans mot de passe ni numéro de téléphone.
+{
+const MBF=window.MBF;
+const GID=()=>String(window.__GOOGLE_CLIENT_ID||"").trim();
+let gLoad=null,gInit="",gPending=false,gRaf=0;
+
+const gLib=()=>{
+ if(window.google&&window.google.accounts&&window.google.accounts.id)return Promise.resolve();
+ if(gLoad)return gLoad;
+ gLoad=new Promise((ok,ko)=>{
+  const sc=document.createElement("script");
+  sc.src="https://accounts.google.com/gsi/client";sc.async=true;sc.defer=true;
+  sc.onload=()=>{if(window.google&&window.google.accounts&&window.google.accounts.id)ok();else{gLoad=null;ko(new Error("google"))}};
+  sc.onerror=()=>{gLoad=null;ko(new Error("google"))};
+  document.head.append(sc);
+ });
+ return gLoad;
+};
+
+// Message d'état / d'erreur sous le bouton Google (toutes les pages ouvertes).
+const gStatus=(msg,bad)=>{
+ app.querySelectorAll(".axgerr2").forEach(el=>{
+  if(!el.closest(".ax"))return;
+  el.hidden=!msg;el.textContent=msg||"";el.classList.toggle("axbad",!!bad);
+ });
+};
+
+// Crée ou retrouve le compte local à partir du profil Google vérifié par le serveur.
+const gEnter=p=>{
+ const email=String(p&&p.email||"").trim().toLowerCase();
+ if(!email){gStatus("Google n’a pas transmis d’adresse e-mail. Réessayez avec un autre compte.",1);return}
+ const accts=MBF.D.acct||(MBF.D.acct={});
+ const existing=accts[email];
+ let acct;
+ if(existing){
+  acct=existing;
+  acct.google=true;
+  if(!acct.key)acct.key=email;
+  if(!acct.role)acct.role="Acheteur";
+  if(!acct.prenom&&p.givenName)acct.prenom=String(p.givenName).slice(0,60);
+  if(!acct.famille&&p.familyName)acct.famille=String(p.familyName).slice(0,60);
+  if(!acct.nom)acct.nom=[acct.prenom||p.givenName||"",acct.famille||p.familyName||p.name||""].join(" ").trim()||email.split("@")[0];
+ }else{
+  const rg=(S.view=="inscription"&&S.rg)||{role:"Acheteur"};
+  const role=rg.role=="Vendeur"?"Vendeur":"Acheteur";
+  const full=String(p.name||"").trim();
+  const prenom=String(p.givenName||"").trim()||full.split(/\s+/)[0]||email.split("@")[0];
+  const famille=String(p.familyName||"").trim()||full.split(/\s+/).slice(1).join(" ");
+  const nom=[prenom,famille].filter(Boolean).join(" ")||email.split("@")[0];
+  const shop=(role=="Vendeur"&&$q("rs")&&String(val("rs")||"").trim())||nom;
+  acct={key:email,nom,prenom,famille,email,mail:email,tel:"",pw:"",role,ville:MBF.D.ville||window.BF_VILLES[0],boutique:shop,google:true};
+  accts[email]=acct;
+ }
+ if(acct.susp){gStatus("Ce compte est suspendu.",1);return}
+ MBF.D.user=acct;
+ MBF.D.rem=email;
+ MBF.note(existing?"Connexion avec Google":"Bienvenue sur "+BR);
+ MBF.sv();
+ S.rg=null;S.ax=null;
+ const next=S.next||((acct.role||"").indexOf("Admin")===0?"admin":"compte");
+ S.next=null;
+ go(next);
+};
+
+const gCredential=res=>{
+ const cred=res&&res.credential?String(res.credential):"";
+ if(!cred||gPending)return;
+ gPending=true;gStatus("Connexion à Google…",0);
+ fetch("/api/auth/google",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:cred})})
+  .then(r=>r.json().catch(()=>({})).then(j=>({ok:r.ok,j:j||{}})))
+  .then(({ok,j})=>{
+   gPending=false;
+   if(!ok||!j.profile){gStatus(j.error||"Connexion Google impossible pour le moment. Réessayez.",1);return}
+   gEnter(j.profile);
+  })
+  .catch(()=>{gPending=false;gStatus("Connexion Google impossible : vérifiez votre connexion Internet puis réessayez.",1)});
+};
+
+const gRender=()=>{
+ if(!GID()||!app)return;
+ const boxes=Array.from(app.querySelectorAll(".ax [data-gbtn]"));
+ if(!boxes.length)return;
+ gLib().then(()=>{
+  if(gInit!==GID()){
+   window.google.accounts.id.initialize({client_id:GID(),callback:gCredential,ux_mode:"popup",auto_select:false,context:"signin"});
+   gInit=GID();
+  }
+  boxes.forEach(b=>{
+   if(!b.isConnected||b.dataset.gdone)return;
+   b.dataset.gdone="1";b.innerHTML="";
+   const w=Math.max(220,Math.min(400,Math.round(b.clientWidth||(b.parentElement&&b.parentElement.clientWidth)||320)));
+   try{
+    window.google.accounts.id.renderButton(b,{type:"standard",theme:document.documentElement.dataset.theme==="dark"?"filled_black":"outline",size:"large",text:b.dataset.gbtn==="signup_with"?"signup_with":"continue_with",shape:"rectangular",logo_alignment:"left",width:w,locale:"fr"});
+   }catch(e){b.dataset.gdone="";gStatus("Le bouton Google n’a pas pu s’afficher. Rechargez la page pour réessayer.",1)}
+  });
+ }).catch(()=>{
+  gStatus("Le bouton Google n’a pas pu se charger : vérifiez votre connexion Internet puis rechargez la page.",1);
+ });
+};
+
+const gSchedule=()=>{
+ if(!GID()||gRaf)return;
+ gRaf=requestAnimationFrame(()=>{gRaf=0;gRender()});
+};
+new MutationObserver(gSchedule).observe(app,{childList:true});
+gSchedule();
+}
 })();
-
-
-
-
-
-

@@ -114,3 +114,13 @@ html[data-theme=dark] .axben li{background:#ffffff10;border-color:#ffffff1a}
  .axmimg{display:block;width:100%;height:170px;object-fit:cover;object-position:50% 22%;border-radius:18px;margin:0 0 18px;box-shadow:0 10px 30px #b4530922}
 }
 .axphoto .axlogo b{color:#ffa24d!important}
+
+/* Connexion avec Google (bouton officiel Google Identity Services, voir src/enhancements/37-google.js) */
+.ax select.axcc[hidden]{display:none}
+.axgoogle{display:grid;gap:10px}
+.axgoogle .axor{margin-top:2px}
+.axgoogle .gbtn{display:flex;justify-content:center;min-height:44px;max-width:100%}
+.axgoogle .gbtn iframe{max-width:100%}
+.axgerr2{font-size:.85rem;text-align:center;color:var(--mut);line-height:1.4}
+.axgerr2.axbad{color:#d92d20}
+.axgerr2[hidden]{display:none}

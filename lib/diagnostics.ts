@@ -128,6 +128,7 @@ const ROUTES: { path: string; method?: "GET" | "POST"; label: string; expect: nu
   { path: "/api/orders", label: "Commandes (sans connexion → refus attendu)", expect: [401] },
   { path: "/api/notifications", label: "Notifications (sans connexion → refus attendu)", expect: [401] },
   { path: "/api/turnstile", method: "POST", body: "{}", label: "Vérification anti-robot", expect: [200, 400] },
+  { path: "/api/auth/google", method: "POST", body: "{}", label: "Connexion Google (sans jeton → refus attendu)", expect: [400, 503] },
 ];
 
 export async function checkRoutes(origin: string): Promise<Check[]> {
@@ -152,7 +153,12 @@ export async function checkRoutes(origin: string): Promise<Check[]> {
           /* réponse non JSON */
         }
         if (r.expect.includes(res.status)) {
-          const note = code === "not-configured" ? " (clés Turnstile absentes : l'ancien calcul anti-robot est utilisé)" : "";
+          const note =
+            code === "not-configured"
+              ? " (clés Turnstile absentes : l'ancien calcul anti-robot est utilisé)"
+              : code === "google_not_configured"
+                ? " (NEXT_PUBLIC_GOOGLE_CLIENT_ID absent : bouton Google masqué)"
+                : "";
           return { ...base, level: note ? "warn" : "ok", message: `Répond normalement (HTTP ${res.status})${note}.`, ms };
         }
         if (res.status === 503 && code.startsWith("db_"))
@@ -169,9 +175,11 @@ export async function checkRoutes(origin: string): Promise<Check[]> {
 export function otherConfig(): Check[] {
   const has = (k: string) => Boolean(process.env[k]?.trim());
   const ts = has("NEXT_PUBLIC_TURNSTILE_SITE_KEY") && has("TURNSTILE_SECRET_KEY");
+  const google = has("NEXT_PUBLIC_GOOGLE_CLIENT_ID");
   const r2 = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL"].every(has);
   return [
     { id: "turnstile", label: "Cloudflare Turnstile", level: ts ? "ok" : "warn", message: ts ? "Les 2 clés sont configurées." : "Clés absentes : l'ancien calcul anti-robot reste utilisé.", fix: ts ? undefined : "Ajoutez NEXT_PUBLIC_TURNSTILE_SITE_KEY et TURNSTILE_SECRET_KEY dans Vercel." },
+    { id: "google", label: "Connexion avec Google", level: google ? "ok" : "warn", message: google ? "Identifiant client OAuth configuré." : "Désactivée : le bouton Google est masqué (connexion par e-mail ou téléphone uniquement).", fix: google ? undefined : "Créez un client OAuth Web dans Google Cloud Console puis ajoutez NEXT_PUBLIC_GOOGLE_CLIENT_ID dans Vercel." },
     { id: "r2", label: "Stockage des photos (Cloudflare R2)", level: r2 ? "ok" : "warn", message: r2 ? "Configuré." : process.env.VERCEL ? "Non configuré : les envois de photos ne seront pas conservés sur Vercel." : "Non configuré : photos enregistrées sur le disque local (développement).", fix: r2 ? undefined : "Ajoutez les 5 variables R2_* dans Vercel." },
   ];
 }
