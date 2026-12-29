@@ -27,3 +27,6 @@ html.axv .lkm-as,body.xlock .lkm-as{display:none}
 @keyframes lkb-vie{0%,100%{transform:scale(1.04) translateY(0)}50%{transform:scale(1.07) translateY(-4px)}}
 .lkb img{transform-origin:75% 100%;animation:lkb-vie 3.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.lkm-hd img,.lkm-t img,.lkm-btn img,.lkb img,.lkm-bulle{animation:none!important}}
+
+/* Assistant flottant masqué */
+.lkm-as{display:none!important}
