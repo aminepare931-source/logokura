@@ -1,6 +1,6 @@
 /* Bandeaux photo en tête des sections de l'accueil (src/enhancements/35-bandeaux-sections.js) */
 .lkb{position:relative;overflow:hidden;display:flex;align-items:center;height:180px;margin:8px 0 12px;border-radius:14px;background:var(--lkb);color:#052773}
-.lkb img{position:absolute;top:0;right:0;height:100%;width:auto;aspect-ratio:719/400;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
+.lkb img{position:absolute;top:0;right:0;height:100%;width:auto;aspect-ratio:1080/600;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 22%);mask-image:linear-gradient(90deg,transparent 0,#000 22%)}
 .lkb-t{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px;padding:0 28px;max-width:58%}
 .lkb-t small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
 .lkb-t b{font-size:28px;line-height:1.15;font-weight:800}
