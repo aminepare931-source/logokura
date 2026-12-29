@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "marketBF — Le marché en ligne",
-    short_name: "marketBF",
+    name: "Lôgôkura — Le marché en ligne",
+    short_name: "Lôgôkura",
     start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: "#ff6a00",
+    theme_color: "#052773",
     lang: "fr",
     icons: [
       { src: "/assets/icon-192.png", sizes: "192x192", type: "image/png" },

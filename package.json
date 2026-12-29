@@ -1,8 +1,8 @@
 {
-  "name": "marketbf",
+  "name": "logokura",
   "version": "0.2.0",
   "private": true,
-  "description": "Marché en ligne (produits, boutiques, live de vente) pour le Burkina Faso — nom provisoire",
+  "description": "Marché en ligne (produits, boutiques, live de vente) pour l’Afrique de l’Ouest — Lôgôkura",
   "scripts": {
     "dev": "next dev -p 3000",
     "build:legacy": "node build.mjs",

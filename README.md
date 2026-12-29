@@ -1,10 +1,12 @@
-# marketBF — marché en ligne (nom provisoire)
+# Lôgôkura — le marché en ligne
 
-Marketplace pour le Burkina Faso : produits, boutiques, vendeurs, panier, commandes, messagerie et **Shopping en direct** (live de vente).
+Marketplace panafricaine (lancement en Afrique de l’Ouest) : produits, boutiques, vendeurs, panier, commandes, messagerie et **Shopping en direct** (live de vente).
 Le design s'inspire d'Amazon et d'Alibaba (mobile en priorité).
 
-> Le nom « marketBF » est **provisoire**. Il se change dans la constante `BRAND` de `public/js/legacy/05-catalog-and-helpers.js`,
+> Le nom « Lôgôkura » (« nouveau marché » en dioula) se change dans la constante `BRAND` de `public/js/legacy/05-catalog-and-helpers.js`,
 > dans `app/layout.tsx` (titre et balises meta) et dans `app/manifest.ts`.
+> Le logo est dans `public/assets/brand/` (logo complet et icône seule) ; les icônes d'appli sont `public/assets/icon-192.png`, `icon-512.png` et `apple-touch-icon.png`.
+> Couleurs de la marque : bleu nuit `#052773`, bleu roi `#1257fa`, orange `#fd6f00`.
 
 ## Next.js
 

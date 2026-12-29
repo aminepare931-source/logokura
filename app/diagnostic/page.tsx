@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { runDiagnostics, selfOrigin, type Check, type Level } from "@/lib/diagnostics";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "marketBF — Diagnostic", robots: { index: false, follow: false } };
+export const metadata = { title: "Lôgôkura — Diagnostic", robots: { index: false, follow: false } };
 
 const BOOT_FIX = "document.documentElement.classList.remove('mbf-boot');";
 const ICON: Record<Level, string> = { ok: "✓", warn: "!", error: "✕", skip: "–" };

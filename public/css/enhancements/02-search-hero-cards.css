@@ -6,7 +6,7 @@
 .ht h1 span{color:var(--price)!important}
 .ch{border-radius:4px!important;background:var(--pri)!important;color:#fff!important}
 .hb .dots i.on{background:var(--pri)!important}
-.rb,.sb,.bk .tp,.go,.mb.me{background:linear-gradient(120deg,#ff6a00,#ff9a3c)!important;box-shadow:none!important}
+.rb,.sb,.bk .tp,.go,.mb.me{background:linear-gradient(120deg,#1257fa,#052773)!important;box-shadow:none!important}
 .go{border-radius:6px!important}
 /* Réassurance */.trust{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 0 12px}
 .trust div{display:flex;gap:10px;align-items:center;padding:12px 16px;border-right:1px solid var(--line);font-size:.8rem;line-height:1.25;color:var(--mut)}

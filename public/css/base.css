@@ -1,5 +1,5 @@
 /* Styles de base de l'application (thème, mise en page, composants) */
-:root{--pri:#1f4fe0;--ok:#16a34a;--or:#f97316;--gold:#f5a623;--bg:#f3f7ff;--card:#fff;--soft:#e8efff;--tx:#0f1b3d;--mut:#64748b;--line:#e3e9f6;--r:18px}
+:root{--pri:#1257fa;--ok:#16a34a;--or:#fd6f00;--gold:#f5a623;--bg:#f3f7ff;--card:#fff;--soft:#e9f0ff;--tx:#052773;--mut:#64748b;--line:#e3e9f6;--r:18px}
 [data-theme=dark]{--bg:#0b1226;--card:#131c36;--soft:#1b2750;--tx:#eef2ff;--mut:#9aa8c7;--line:#233056}
 *{box-sizing:border-box;margin:0}
 body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
@@ -35,11 +35,11 @@ h2 a{font-size:.9rem;color:var(--pri);font-weight:700;cursor:pointer}
 .dots i.on{width:22px;background:var(--pri)}
 .strip{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
 .chip{flex:0 0 auto;width:84px;text-align:center;font-size:.8rem;font-weight:600}
-.chip img{width:76px;height:76px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:3px solid var(--card);box-shadow:0 4px 14px #1f4fe024}
+.chip img{width:76px;height:76px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:3px solid var(--card);box-shadow:0 4px 14px #1257fa24}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
 .rg{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;position:relative;transition:transform .2s,box-shadow .2s}
-.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px #1f4fe022}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 28px #1257fa22}
 .card img{aspect-ratio:1;width:100%;object-fit:cover}
 .card .b{padding:12px 14px 14px}
 .card h3{font-size:.95rem;font-weight:600}

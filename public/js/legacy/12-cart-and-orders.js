@@ -1,6 +1,6 @@
 (()=>{
 const{V,D,sv,note,row,lst,esc,need,shop}=window.MBF;
-const PRE=(BRAND[0]+BRAND.slice(1).replace(/[^A-Z]/g,"")).toUpperCase();
+const PRE="LGK"; // préfixe des numéros de commande (Lôgôkura)
 D.oc=D.oc||40;const nxt=()=>`${PRE}-${new Date().getFullYear()}-${String(++D.oc).padStart(4,"0")}`;
 D.orders.forEach(o=>{if(!o.no)o.no=nxt();if(!o.v){const p=P.find(p=>p.n==(o.l[0]||{}).n);o.v=p?p.v:"Boutique"}o.s={"En attente":"Envoyée",Livrée:"Terminée"}[o.s]||o.s});sv();
 const ST=["Envoyée","Confirmée","Expédiée","Terminée"],NEXT={Envoyée:"Confirmée",Confirmée:"Expédiée",Expédiée:"Terminée"},LBL={Envoyée:"Confirmer",Confirmée:"Marquer expédiée",Expédiée:"Marquer terminée"};
@@ -10,7 +10,7 @@ st.textContent=`.cb{background:var(--card);border:1px solid var(--line);border-r
 .cl{display:flex;gap:16px;align-items:flex-start;position:relative}.cl img{width:68px;height:68px;border-radius:14px;object-fit:cover;background:var(--soft)}.cl .tr{position:absolute;right:0;top:4px;color:#e11d48}
 .qs{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:14px;margin-top:8px}.qs button{width:38px;height:38px;display:grid;place-items:center}.qs b{min-width:34px;text-align:center}
 .sm{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.sm:last-of-type{border:0}
-.go{width:100%;padding:15px;border-radius:16px;font-size:1rem;background:linear-gradient(120deg,#1f4fe0,#4f7bff);box-shadow:0 8px 20px #1f4fe033}
+.go{width:100%;padding:15px;border-radius:16px;font-size:1rem;background:linear-gradient(120deg,#1257fa,#4f7bff);box-shadow:0 8px 20px #1257fa33}
 .bars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 6px}.bars i{height:4px;border-radius:4px;background:var(--line)}.bars i.on{background:var(--pri)}
 .bl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:.7rem;color:var(--mut)}.bl span.on{color:var(--pri)}
 .pl{background:var(--soft);color:var(--pri);font-size:.75rem;font-weight:600;border-radius:99px;padding:5px 14px}

@@ -1,4 +1,4 @@
-const BRAND="marketBF";            // nom du site : à changer ici une seule fois
+const BRAND="Lôgôkura";            // nom du site : à changer ici une seule fois
 const WA=(()=>{try{return JSON.parse(localStorage.getItem("mbf2")).cfg.wa}catch(e){}})()||"22600000000"; // numéro WhatsApp : modifiable dans Administration > Réglages
 const A=p=>{const m=window.ASSETS||{},v=m[p]||p;return m[v]||v};
 const IMG=p=>{const s=p.replace(".webp","-s.webp");return window.SMALLS&&SMALLS.has(p)?`src="${A(p)}" srcset="${A(s)} 320w, ${A(p)} 640w" sizes="(max-width:860px) 46vw, 240px"`:`src="${A(p)}"`};
@@ -86,5 +86,5 @@ document.addEventListener("click",e=>{
 });
 function render_keep(){const y=scrollY;render();scrollTo({top:y})}
 $("#sf").onsubmit=e=>{e.preventDefault();S.q=$("#q").value.trim();if(S.q){S.view="search";closeAll();render()}else go("home")};
-$("#logo").innerHTML=BRAND.replace(/^(market)(.*)$/i,"$1<b>$2</b>");
+$("#logo").innerHTML=BRAND.replace(/^(Lôgô)(.*)$/i,"$1<b>$2</b>");
 render();
