@@ -28,6 +28,6 @@ const pmAs=()=>{if(document.querySelector(".lkm-as"))return;
   else if(pmRep[k]){m.textContent=pmRep[k];if(k=="vendre"){const p=$q("pub");if(p)setTimeout(()=>p.click(),900)}}
   else if(k=="aide"){tog(false);HD.showModal()}else if(k=="support"){tog(false);supportGo()}})};
 let pmq=0;const pmRun=()=>{if(pmq)return;pmq=requestAnimationFrame(()=>{pmq=0;try{pmLogo();pmTitres()}catch(e){}})};
-const pmSt=()=>{if(!document.body)return setTimeout(pmSt,200);pmAs();new MutationObserver(pmRun).observe(app,{childList:true,subtree:true});pmRun()};
+const pmSt=()=>{if(!document.body)return setTimeout(pmSt,200);new MutationObserver(pmRun).observe(app,{childList:true,subtree:true});pmRun()};
 pmSt();
 }
