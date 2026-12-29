@@ -20,7 +20,7 @@ const BOOT_JS =
 export const metadata: Metadata = {
   title: "Lôgôkura — Le marché en ligne",
   description: "Lôgôkura : achetez et vendez près de chez vous.",
-  icons: { icon: "/assets/icon-192.png", apple: "/assets/apple-touch-icon.png" },
+  icons: { icon: "/assets/brand/logokura-icone.png", apple: "/assets/brand/logokura-icone.png" },
   openGraph: {
     title: "Lôgôkura",
     description: "Le marché en ligne : produits, boutiques et services près de chez vous.",
