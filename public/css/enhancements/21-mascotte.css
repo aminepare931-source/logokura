@@ -30,3 +30,8 @@ html.axv .lkm-as,body.xlock .lkm-as{display:none}
 
 /* Assistant flottant masqué */
 .lkm-as{display:none!important}
+
+/* Variantes de poses selon les sections */
+.lkm-t.lkm-p1{transform:rotate(-8deg) translateY(3px)}
+.lkm-t.lkm-p2{transform:rotate(7deg) translateY(-2px) scale(1.05)}
+.lkm-t.lkm-p3{transform:scaleX(-1) rotate(5deg)}
