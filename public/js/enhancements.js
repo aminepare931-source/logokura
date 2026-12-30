@@ -293,7 +293,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-xk]");if(!
 const XI={help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 17h.01"/>',gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M8 8a2.5 2.5 0 1 1 4-2c0 1-1 2-4 2zm8 0a2.5 2.5 0 1 0-4-2c0 1 1 2 4 2z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h3v5H4zM17 14h3v5h-3z"/>',cmp:'<path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>'};
 const xi=(n,s)=>{s=s||22;return XI[n]?'<svg class="i" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+XI[n]+'</svg>':I(n,s)};
 const gov=v=>{const b=document.createElement("button");b.dataset.go=v;document.body.append(b);b.click();b.remove()};
-const FAQ=[["Comment passer une commande ?","Ajoutez le produit au panier, puis envoyez votre demande au vendeur. Le paiement et la livraison se règlent directement avec lui."],["Comment contacter un vendeur ?","Sur la fiche produit, touchez « Discuter ici » : la discussion s’ouvre avec le vendeur. Vous devez être connecté."],["Comment publier une annonce ?","Avec un compte vendeur, touchez « Publier », choisissez un rayon, remplissez les informations et ajoutez vos photos."],["J’ai oublié mon mot de passe","Sur la page de connexion, touchez « Mot de passe oublié » pour retrouver votre compte avec Google. Un compte créé avec un e-mail et un mot de passe se reconnecte avec ce mot de passe : l’assistance ne l’envoie jamais par message."],["Qu’est-ce que le prix de gros ?","Certains vendeurs proposent des prix dégressifs : plus vous commandez de pièces, plus le prix à la pièce baisse."],["Comment éviter les arnaques ?","Ne payez jamais d’avance à un inconnu, rencontrez le vendeur dans un lieu public et vérifiez le produit avant de payer."],["Où sont enregistrées mes données ?","Sur cet appareil. Pensez à exporter une sauvegarde dans Paramètres › Données et confidentialité."]];
+const FAQ=[["Comment passer une commande ?","Ajoutez le produit au panier, puis envoyez votre demande au vendeur. Le paiement et la livraison se règlent directement avec lui."],["Comment contacter un vendeur ?","Sur la fiche produit, touchez « Discuter ici » : la discussion s’ouvre avec le vendeur. Vous devez être connecté."],["Comment publier une annonce ?","Avec un compte vendeur, touchez « Publier », choisissez un rayon, remplissez les informations et ajoutez vos photos."],["J’ai oublié mon mot de passe","Sur la page de connexion, touchez « Mot de passe oublié », puis entrez l’adresse e-mail de votre compte : vous recevez un lien valable 30 minutes pour choisir un nouveau mot de passe. Un compte créé avec Google se reconnecte avec le bouton « Continuer avec Google »."],["Qu’est-ce que le prix de gros ?","Certains vendeurs proposent des prix dégressifs : plus vous commandez de pièces, plus le prix à la pièce baisse."],["Comment éviter les arnaques ?","Ne payez jamais d’avance à un inconnu, rencontrez le vendeur dans un lieu public et vérifiez le produit avant de payer."],["Où sont enregistrées mes données ?","Sur cet appareil. Pensez à exporter une sauvegarde dans Paramètres › Données et confidentialité."]];
 const mkd=(id,html)=>{const d=document.createElement("dialog");d.id=id;d.innerHTML='<div class="xr">'+html+'<div class="xb"><button type="button" class="btn" data-xm="close">Fermer</button></div></div>';d.addEventListener("click",e=>{if(e.target==d)d.close()});document.body.append(d);return d};
 const HD=mkd("xhelp",'<h2>Centre d’aide</h2><div class="xfaq">'+FAQ.map(([q,a])=>"<details><summary>"+q+"</summary><p>"+a+"</p></details>").join("")+"</div>");
 const AD=mkd("xabout",'<h2>À propos de '+BR+'</h2><p class="xabt">'+BR+' est le marché en ligne de l’Afrique de l’Ouest : achetez et vendez près de chez vous, produits, boutiques et services.</p><p class="xabt"><b>Version 1.0</b><br>Vos données (compte, annonces, commandes) sont enregistrées sur votre appareil.</p>');
@@ -1985,7 +1985,7 @@ document.addEventListener("click",e=>{if(e.target.closest('[data-zl="tools"]')){
 // • Sur PC, un panneau illustré à gauche rappelle les avantages ; sur mobile, formulaire seul.
 // Les contrôles de sécurité (force du mot de passe, anti-robot, blocage après échecs) restent ceux de 04-auth-security.js.
 {
-const AV=["connexion","inscription","oubli"];
+const AV=["connexion","inscription","oubli","reset"];
 const CCL=(()=>{const a=Object.values(window.MBF_PAYS).map(p=>[p.cc,p.f]),c=window.PAYS.cc;return a.filter(x=>x[0]==c).concat(a.filter(x=>x[0]!=c))})();
 const AX=()=>S.ax=S.ax||{step:1,id:""};
 const logo=()=>{const l=$q("logo");return l&&l.innerHTML.trim()?l.innerHTML:esc(BR)};
@@ -2001,7 +2001,7 @@ const gbox=m=>GID()?'<div class="axgoogle"><div class="axor"><span>ou</span></di
 const SIDE={
  connexion:["auth-connexion","Tout votre marché, dans votre poche","Retrouvez vos commandes, vos messages et vos favoris sur tous vos appareils."],
  inscription:["auth-inscription","Achetez et vendez en toute confiance","Créez votre compte gratuit en 1 minute. Ouvrez votre boutique quand vous voulez."],
- oubli:["auth-oubli","Retrouvez l’accès à votre compte","Avec Google, pas de question secrète : reconnectez-vous en un clic, sans mot de passe à retenir."]};
+ oubli:["auth-oubli","Retrouvez l’accès à votre compte","Recevez un lien sécurisé par e-mail pour choisir un nouveau mot de passe. Vous préférez Google ? Un clic suffit."]};
 const BEN=[["truck","Livraison dans votre ville","ou retrait directement chez le vendeur"],["card","Paiement simple",((window.MM_PAYS||["Orange Money","Moov Money","Wave"]).slice(0,3).join(", "))+" ou à la livraison"],["shield","Vendeurs vérifiés","avis clients et protection des achats"],["play","Shopping en direct","achetez pendant les lives de vos boutiques"]];
 const shell=(v,h,p,body,below)=>{const[im,t,s]=SIDE[v];
  return '<div class="au ax ax-'+v+'"><div class="axw">'
@@ -2012,6 +2012,67 @@ const shell=(v,h,p,body,below)=>{const[im,t,s]=SIDE[v];
  +'<footer class="axft"><span>'+I("lock",14)+' Connexion sécurisée</span><a href="#v-legal~cgu" target="_blank" rel="noopener">Conditions d’utilisation</a><a href="#v-legal~confidentialite" target="_blank" rel="noopener">Confidentialité</a><a data-go="home">Retour au marché</a><span>© '+new Date().getFullYear()+' '+esc(BR)+'</span></footer></section></div></div>'};
 const idField=(v,lab)=>'<label class="fl">'+(lab||"E-mail ou téléphone")+'<div class="ph2 axph">'+ccSel((v||"").includes("@"))+'<input class="fi" id="fid" inputmode="email" autocomplete="username" value="'+esc(v||"")+'" placeholder="nom@exemple.com ou '+esc(window.PAYS.ex)+'"></div></label>';
 const terms='<small class="xlgt axterms">En continuant, vous acceptez les <a href="#v-legal~cgu" target="_blank" rel="noopener">Conditions d’utilisation</a> et la <a href="#v-legal~confidentialite" target="_blank" rel="noopener">Politique de confidentialité</a> de '+esc(BR)+'.</small>';
+// Ligne « Rester connecté » + lien mot de passe oublié (écrans mot de passe).
+const remRow='<div class="axlr"><label class="axchk"><input type="checkbox" id="frm" '+(D.rem?"checked":"")+'> Rester connecté</label><a data-axe="tooubli">Mot de passe oublié ?</a></div>';
+// Erreur sous un champ (même présentation que 04-auth-security.js).
+const ferr=(id,msg)=>{const inp=$q(id);if(!inp)return;const host=inp.closest("label")||inp;let el=app.querySelector('.xer[data-e="'+id+'"]');
+ if(!msg){if(el)el.remove();inp.classList.remove("xbad");return}
+ if(!el){el=document.createElement("small");el.className="xer";el.dataset.e=id;host.after(el)}
+ el.textContent=msg;inp.classList.add("xbad")};
+// Même empreinte locale que legacy/14-account-and-auth.js (h$sel$sha256) pour garder le compte de cet appareil à jour.
+const localHash=async p=>{const SB=window.crypto&&crypto.subtle;if(!SB)return p;const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");const s=hx(crypto.getRandomValues(new Uint8Array(8)));return "h$"+s+"$"+hx(await SB.digest("SHA-256",new TextEncoder().encode(s+p)))};
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const axMsg=(id,msg)=>{const box=$q(id);if(!box)return;box.textContent=msg||"";box.classList.toggle("on",!!msg)};
+const authFetch=async(url,body)=>{const r=await fetch(url,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(x){}return {r,j}};
+
+// Envoi du lien de réinitialisation (Brevo côté serveur). La réponse est toujours générique.
+const sendForgot=async()=>{
+ const a=AX();if(a.busy)return;
+ const inp=$q("fgm"),btn=app.querySelector('.ax [data-axe="forgot"]');
+ const email=(inp?inp.value:"").trim().toLowerCase();
+ ferr("fgm","");axMsg("fgmsg","");
+ if(!email){ferr("fgm","Entrez votre adresse e-mail");if(inp)inp.focus();return}
+ if(!EMAIL_RE.test(email)){ferr("fgm","Adresse e-mail invalide");if(inp)inp.focus();return}
+ a.busy=1;const label=btn?btn.textContent:"";
+ if(btn){btn.disabled=true;btn.textContent="Envoi en cours…"}
+ const fail=m=>{axMsg("fgmsg",m);if(btn){btn.disabled=false;btn.textContent=label}};
+ try{
+  const {r,j}=await authFetch("/api/auth/forgot",{email});a.busy=0;
+  if(r.ok){a.sent=1;a.femail=email;a.id=email;a.remote="";render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(j.code==="mail_not_configured")fail("L’envoi d’e-mails n’est pas encore activé sur ce site. Réessayez plus tard ou utilisez « Continuer avec Google ».");
+  else fail(j.error||"Envoi impossible pour le moment. Réessayez dans un instant.");
+ }catch(e){a.busy=0;fail("Connexion Internet indisponible. Vérifiez votre réseau puis réessayez.")}
+};
+
+// Enregistrement du nouveau mot de passe (jeton reçu par e-mail, usage unique).
+const doReset=async()=>{
+ const a=AX();if(a.rbusy)return;
+ const tk=String(S.rid||"").trim();
+ const p1=val("rw"),p2=val("rw2"),btn=app.querySelector('.ax [data-axe="resetpw"]');
+ ferr("rw","");ferr("rw2","");axMsg("fgmsg","");
+ if(!p1){ferr("rw","Choisissez un nouveau mot de passe");$q("rw").focus();return}
+ if(p1.length<8){ferr("rw","8 caractères minimum");$q("rw").focus();return}
+ if(!(/\d/.test(p1)&&/[a-zA-Z]/.test(p1))){ferr("rw","Mélangez des lettres et des chiffres");$q("rw").focus();return}
+ if(p1!==p2){ferr("rw2","Les mots de passe ne correspondent pas");$q("rw2").focus();return}
+ a.rbusy=1;const label=btn?btn.textContent:"";
+ if(btn){btn.disabled=true;btn.textContent="Enregistrement…"}
+ const fail=m=>{axMsg("fgmsg",m);if(btn){btn.disabled=false;btn.textContent=label}};
+ try{
+  const {r,j}=await authFetch("/api/auth/reset",{token:tk,password:p1});a.rbusy=0;
+  if(!r.ok){
+   if(j.code==="invalid_token"){a.resetInvalid=1;render();try{window.scrollTo(0,0)}catch(x){}return}
+   fail(j.error||"Enregistrement impossible pour le moment. Réessayez dans un instant.");return;
+  }
+  const em=String(j.email||"").trim().toLowerCase();
+  // Le mot de passe du compte local (cet appareil) suit le nouveau mot de passe.
+  try{const ac=em&&D.acct&&D.acct[em];if(ac){ac.pw=await localHash(p1);if(window.MBF&&MBF.sv)MBF.sv()}}catch(x){}
+  // Si ce compte était connecté ici, on le déconnecte : le serveur a déjà fermé toutes ses sessions.
+  try{if(D.user&&em&&String(D.user.email||D.user.key||"").toLowerCase()===em){D.user=null;if(window.MBFNet)MBFNet.setSession(null);if(window.MBF&&MBF.sv)MBF.sv()}}catch(x){}
+  a.rbusy=0;a.resetInvalid=0;a.sent=0;a.femail="";a.step=1;a.remote="";a.fresh=0;if(em)a.id=em;
+  toast("Mot de passe modifié : connectez-vous avec votre nouveau mot de passe.");
+  go("connexion");
+ }catch(e){a.rbusy=0;fail("Connexion Internet indisponible. Vérifiez votre réseau puis réessayez.")}
+};
 
 V.connexion=()=>{const a=AX();
  if(a.step==2&&D.acct[a.key]){const ac=D.acct[a.key],adm=(ac.role||"").startsWith("Admin"),gonly=!!(ac.google&&!ac.pw);
@@ -2022,7 +2083,7 @@ V.connexion=()=>{const a=AX();
   return shell("connexion","Bon retour"+(ac.prenom?", "+esc(ac.prenom):"")+" !","Entrez votre mot de passe pour continuer.",
    who
    +'<label class="fl">Mot de passe<input class="fi" id="fpw" type="password" autocomplete="current-password" placeholder="Votre mot de passe"></label>'
-   +'<label class="axchk"><input type="checkbox" id="frm" '+(D.rem?"checked":"")+'> Rester connecté et retenir mon identifiant</label>'
+   +remRow
    +'<button class="btn go" data-a="login">Se connecter</button>'+(ac.google?gbox("continue_with"):"")+terms)}
  // Nouvel appareil : le compte existe en ligne (vérifié par /api/auth/lookup) mais pas encore ici.
  if(a.step==2&&a.remote&&!D.acct[a.key]){
@@ -2031,7 +2092,7 @@ V.connexion=()=>{const a=AX();
   return shell("connexion","Bon retour !","Entrez le mot de passe de votre compte pour vous connecter sur cet appareil.",
    who
    +'<label class="fl">Mot de passe<input class="fi" id="fpw" type="password" autocomplete="current-password" placeholder="Votre mot de passe"></label>'
-   +'<label class="axchk"><input type="checkbox" id="frm" '+(D.rem?"checked":"")+'> Rester connecté et retenir mon identifiant</label>'
+   +remRow
    +'<button class="btn go" data-a="login">Se connecter</button>'+gbox("continue_with")+terms
    +'<div class="axswitch">Pas encore de compte ? <a data-axe="toreg">Créer un compte</a></div>')}
  a.step=1;
@@ -2052,10 +2113,35 @@ V.inscription=()=>{const r=S.rg=S.rg||{role:"Acheteur",l:"Acheter",step:2},a=AX(
   +'<button class="btn go" data-a="rdone">Créer mon compte</button>'+gbox("signup_with"),
   '<div class="axswitch">Vous avez déjà un compte ? <a data-axe="tolog">Se connecter</a></div>')};
 
-V.oubli=()=>shell("oubli","Mot de passe oublié ?","Pas de question secrète : avec Google, vous retrouvez votre compte en un clic.",
- (GID()?'<div class="axnote">'+I("sparkles",16)+'<span>Choisissez le compte Google qui utilise la même adresse e-mail que votre compte '+esc(BR)+' : vous entrez directement, sans mot de passe à retenir.</span></div>'+gbox("continue_with"):'')
- +'<div class="axnote">'+I("lock",16)+'<span>Votre compte a été créé avec une adresse e-mail et un mot de passe ? Revenez à la connexion pour saisir votre mot de passe. Pour votre sécurité, nous ne pouvons pas vous l’envoyer par message.</span></div>',
- '<div class="axswitch"><a data-axe="tolog">'+I("back",14)+' Retour à la connexion</a></div>');
+V.oubli=()=>{const a=AX(),sent=!!a.sent;
+ const pre=(a.femail||(String(a.id||"").includes("@")?a.id:"")).trim();
+ if(sent)return shell("oubli","Vérifiez vos e-mails","Nous avons fait le nécessaire pour vous envoyer un lien de réinitialisation.",
+  '<div class="axok">'+I("send",22)+'<div><b>Si un compte existe pour '+esc(pre)+'</b><span>un e-mail vient de partir avec un lien pour choisir un nouveau mot de passe. Le lien est valable 30 minutes et ne peut servir qu’une seule fois.</span></div></div>'
+  +'<div class="axnote">'+I("shield",16)+'<span>Rien reçu au bout de 2 minutes ? Regardez dans vos courriers indésirables (spams), puis réessayez. Si votre compte a été créé avec Google, vous pouvez aussi continuer avec Google ci-dessous.</span></div>'
+  +gbox("continue_with")
+  +'<button type="button" class="btn go" data-axe="tolog">Retour à la connexion</button>'
+  +'<div class="axswitch"><a data-axe="again">Utiliser une autre adresse</a></div>');
+ return shell("oubli","Mot de passe oublié ?","Entrez l’adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+  '<div class="axnote">'+I("lock",16)+'<span>Le lien est valable 30 minutes et ne peut servir qu’une fois. Comptes créés avec Google : utilisez le bouton Google ci-dessous, sans mot de passe.</span></div>'
+  +'<label class="fl">Adresse e-mail<input class="fi" id="fgm" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nom@exemple.com" value="'+esc(pre)+'"></label>'
+  +'<div class="axerr" id="fgmsg" role="alert"></div>'
+  +'<button type="button" class="btn go" data-axe="forgot">Envoyer le lien</button>'
+  +gbox("continue_with")
+  +'<div class="axswitch"><a data-axe="tolog">'+I("back",14)+' Retour à la connexion</a></div>'
+  +'<div class="axswitch">Pas encore de compte ? <a data-axe="toreg">Créer un compte</a></div>')};
+
+V.reset=()=>{const a=AX(),tk=String(S.rid||"").trim(),bad=!/^[A-Za-z0-9_-]{20,200}$/.test(tk)||!!a.resetInvalid;
+ if(bad)return shell("oubli","Lien expiré ou invalide","Ce lien de réinitialisation n’est plus utilisable : il a expiré, a déjà servi ou a été remplacé.",
+  '<div class="axnote">'+I("shield",16)+'<span>Pas d’inquiétude : demandez simplement un nouveau lien, il est valable 30 minutes.</span></div>'
+  +'<button type="button" class="btn go" data-axe="tooubli">Demander un nouveau lien</button>'
+  +'<div class="axswitch"><a data-axe="tolog">'+I("back",14)+' Retour à la connexion</a></div>');
+ return shell("oubli","Nouveau mot de passe","Choisissez un mot de passe solide pour retrouver l’accès à votre compte.",
+  '<div class="axnote">'+I("lock",16)+'<span>Au moins 8 caractères, avec des lettres et des chiffres. Votre ancien mot de passe ne fonctionnera plus et vos autres appareils seront déconnectés.</span></div>'
+  +'<label class="fl">Nouveau mot de passe<input class="fi" id="rw" type="password" autocomplete="new-password" placeholder="Au moins 8 caractères"></label>'
+  +'<label class="fl">Confirmer le mot de passe<input class="fi" id="rw2" type="password" autocomplete="new-password" placeholder="Retapez le mot de passe"></label>'
+  +'<div class="axerr" id="fgmsg" role="alert"></div>'
+  +'<button type="button" class="btn go" data-axe="resetpw">Enregistrer le mot de passe</button>'
+  +'<div class="axswitch"><a data-axe="tolog">'+I("back",14)+' Retour à la connexion</a></div>')};
 
 // Page plein écran : on masque l'en-tête et la barre du bas, et on oublie l'étape quand on quitte ces pages
 const axTag=()=>{const on=AV.includes(S.view)&&!!app.querySelector(".ax");document.documentElement.classList.toggle("axv",on);if(!AV.includes(S.view)){S.ax=null}
@@ -2077,10 +2163,21 @@ document.addEventListener("click",e=>{
  if(k=="next")goStep();
  else if(k=="edit"){AX().step=1;render()}
  else if(k=="toreg"){const a=AX(),x=val("fid");if(x)a.id=x.trim();a.fresh=0;S.rg=null;go("inscription")}
- else if(k=="tolog"){const a=AX(),x=val("fid");if(x&&!idErr(x))a.id=x.trim();a.step=1;a.fresh=0;go("connexion")}
+ else if(k=="tolog"){const a=AX(),x=val("fid");if(x&&!idErr(x))a.id=x.trim();a.step=1;a.fresh=0;a.sent=0;a.femail="";a.resetInvalid=0;go("connexion")}
+ else if(k=="tooubli"){const a=AX();a.step=1;a.sent=0;a.femail="";a.resetInvalid=0;a.remote="";go("oubli")}
+ else if(k=="again"){const a=AX();a.sent=0;a.femail="";a.id="";render()}
+ else if(k=="forgot")sendForgot();
+ else if(k=="resetpw")doReset();
 });
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="fid"&&app.querySelector(".ax [data-axe=next]")){e.preventDefault();e.stopPropagation();goStep()}},true);
-document.addEventListener("input",e=>{if(e.target.id=="fid"&&app.querySelector(".ax")){const m=app.querySelector('.xer[data-e="fid"]');if(m)m.textContent="";e.target.classList.remove("xbad");const cc=app.querySelector(".ax select.axcc");if(cc)cc.hidden=e.target.value.includes("@")}});
+document.addEventListener("input",e=>{if(e.target.id=="fid"&&app.querySelector(".ax")){const m=app.querySelector('.xer[data-e="fid"]');if(m)m.textContent="";e.target.classList.remove("xbad");const cc=app.querySelector(".ax select.axcc");if(cc)cc.hidden=e.target.value.includes("@")}
+ if(e.target.id=="fgm"){ferr("fgm","");axMsg("fgmsg","")}
+ if(e.target.id=="rw"||e.target.id=="rw2"){ferr(e.target.id,"");axMsg("fgmsg","")}});
+// Liens directs (#v-reset~JETON reçu par e-mail, #v-oubli, #v-connexion, #v-inscription) : le routage
+// initial (15-refresh-notifs-chat.js) passe avant que les nouvelles pages existent et afficherait
+// l'ancienne version. Comme pour les pages légales (34-legal-pays.js), on refait le routage ici.
+{const h=window.__mbfHash||location.hash,m=/^#v-(reset|oubli|connexion|inscription)(?:~(.+))?$/.exec(h);
+ if(m){const w=m[1],r=m[2]?decodeURIComponent(m[2]):null;if(S.view!==w||!app.querySelector(".au.ax")){try{go(w,r)}catch(e){}}}}
 }
 
 /* ---- 33-legal-data.js ---- */
@@ -2969,6 +3066,34 @@ async function loginRemote(email,password){
   }catch(e){}
   return null;
 }
+
+// Même empreinte locale que legacy/14-account-and-auth.js (h$sel$sha256).
+const netPwHash=async p=>{const SB=window.crypto&&crypto.subtle;if(!SB)return p;const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");const s=hx(crypto.getRandomValues(new Uint8Array(8)));return "h$"+s+"$"+hx(await SB.digest("SHA-256",new TextEncoder().encode(s+p)))};
+// Compte déjà présent sur cet appareil et en ligne : le mot de passe a pu être changé ou
+// réinitialisé sur un autre appareil (mot de passe oublié). On vérifie donc le mot de passe
+// auprès du serveur avant la vérification locale ; s'il est bon, l'empreinte de cet appareil
+// est mise à jour et la connexion normale continue. Hors ligne, la connexion locale reste possible.
+let netLoginBusy=false,netLoginSkip=false;
+document.addEventListener("click",async e=>{
+  if(netLoginSkip)return;
+  const b=e.target.closest('.ax [data-a="login"]');if(!b)return;
+  const fid=document.getElementById("fid"),fpw=document.getElementById("fpw");if(!fid||!fpw)return;
+  const em=fid.value.trim().toLowerCase();if(!em.includes("@"))return;
+  const ac=D.acct&&D.acct[em];if(!ac||!ac.srv)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(netLoginBusy)return;netLoginBusy=true;
+  const pw=fpw.value;
+  let v;
+  try{const {r,j}=await netLogin(em,pw);v={ok:r.ok&&!!(j&&j.user),user:j&&j.user||null,status:r.status,error:(j&&j.error)||""};}
+  catch(x){v={ok:false,offline:true,status:0,error:""}}
+  netLoginBusy=false;
+  if(v.ok){
+    ac.pw=await netPwHash(pw);ac.srv=v.user.id;if(window.MBF&&MBF.sv)MBF.sv();
+    netLoginSkip=true;b.click();netLoginSkip=false;return;
+  }
+  if(v.offline){netLoginSkip=true;b.click();netLoginSkip=false;return}
+  toast(v.error||(v.status===401||v.status===403?"Identifiant ou mot de passe incorrect":"Connexion en ligne impossible pour le moment. Réessayez dans un instant."));
+},true);
 
 // Un compte en ligne existe-t-il pour cette adresse ? (aucune donnée personnelle renvoyée)
 async function lookupEmail(email){

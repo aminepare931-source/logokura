@@ -75,7 +75,7 @@ export function checkDatabaseUrl(): Check {
   return { ...base, level: "ok", message: "Présente et bien formée." };
 }
 
-const TABLES = ["users", "sessions", "shops", "products", "orders", "messages", "notifications"];
+const TABLES = ["users", "sessions", "shops", "products", "orders", "messages", "notifications", "password_resets"];
 
 /** Connexion + présence des tables. Ne lance rien si la variable est absente. */
 export async function checkDatabase(envOk: boolean): Promise<Check[]> {
@@ -129,6 +129,9 @@ const ROUTES: { path: string; method?: "GET" | "POST"; label: string; expect: nu
   { path: "/api/notifications", label: "Notifications (sans connexion → refus attendu)", expect: [401] },
   { path: "/api/turnstile", method: "POST", body: "{}", label: "Vérification anti-robot", expect: [200, 400] },
   { path: "/api/auth/google", method: "POST", body: "{}", label: "Connexion Google (sans jeton → refus attendu)", expect: [400, 503] },
+  { path: "/api/auth/forgot", method: "POST", body: "{}", label: "Mot de passe oublié (sans e-mail → refus attendu)", expect: [400, 503] },
+  { path: "/api/auth/reset", method: "POST", body: "{}", label: "Réinitialisation (sans jeton → refus attendu)", expect: [400] },
+  { path: "/api/cron/cleanup", label: "Purge planifiée (sans clé → refus attendu)", expect: [401, 503] },
 ];
 
 export async function checkRoutes(origin: string): Promise<Check[]> {
@@ -158,7 +161,11 @@ export async function checkRoutes(origin: string): Promise<Check[]> {
               ? " (clés Turnstile absentes : l'ancien calcul anti-robot est utilisé)"
               : code === "google_not_configured"
                 ? " (NEXT_PUBLIC_GOOGLE_CLIENT_ID absent : bouton Google masqué)"
-                : "";
+                : code === "mail_not_configured"
+                  ? " (Brevo non configuré : aucun e-mail ne peut partir)"
+                  : code === "cron_not_configured"
+                    ? " (CRON_SECRET absent : la purge planifiée ne s'exécute pas)"
+                    : "";
           return { ...base, level: note ? "warn" : "ok", message: `Répond normalement (HTTP ${res.status})${note}.`, ms };
         }
         if (res.status === 503 && code.startsWith("db_"))
@@ -178,6 +185,23 @@ export function otherConfig(): Check[] {
   const google = has("NEXT_PUBLIC_GOOGLE_CLIENT_ID");
   const blob = has("BLOB_READ_WRITE_TOKEN");
   const r2 = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL"].every(has);
+  const cron = has("CRON_SECRET");
+  const brevoKey = has("BREVO_API_KEY");
+  const brevoSender = (process.env.BREVO_SENDER_EMAIL || "").trim();
+  const brevoSenderOk = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(brevoSender);
+  const FIX_MAIL =
+    "Dans Vercel > Settings > Environment Variables, ajoutez BREVO_API_KEY (clé API Brevo) et BREVO_SENDER_EMAIL (adresse expéditrice validée dans Brevo), puis redéployez.";
+  // Aucun secret affiché : on indique seulement quelles variables sont présentes ou manquantes.
+  const mail: Check =
+    brevoKey && brevoSender && brevoSenderOk
+      ? { id: "mail", label: "E-mails transactionnels (Brevo)", level: "ok", message: "Configuré : clé API et adresse expéditrice présentes (mot de passe oublié actif)." }
+      : !brevoKey && !brevoSender
+        ? { id: "mail", label: "E-mails transactionnels (Brevo)", level: "warn", message: "Non configuré : aucun e-mail ne peut partir (mot de passe oublié indisponible).", fix: FIX_MAIL }
+        : !brevoKey
+          ? { id: "mail", label: "E-mails transactionnels (Brevo)", level: "warn", message: "BREVO_SENDER_EMAIL est présente, mais BREVO_API_KEY manque : aucun e-mail ne peut partir.", fix: FIX_MAIL }
+          : !brevoSender
+            ? { id: "mail", label: "E-mails transactionnels (Brevo)", level: "warn", message: "BREVO_API_KEY est présente, mais BREVO_SENDER_EMAIL manque : aucun e-mail ne peut partir.", fix: FIX_MAIL }
+            : { id: "mail", label: "E-mails transactionnels (Brevo)", level: "warn", message: "BREVO_SENDER_EMAIL n'a pas la forme d'une adresse e-mail valide.", fix: FIX_MAIL };
   // Même ordre que lib/storage.ts : Vercel Blob, puis R2 (repli), puis disque local en développement.
   const storage: Check = blob
     ? { id: "storage", label: "Stockage des photos (Vercel Blob)", level: "ok", message: "Configuré (offre Hobby : 1 Go, 2 000 écritures/mois)." }
@@ -189,6 +213,18 @@ export function otherConfig(): Check[] {
   return [
     { id: "turnstile", label: "Cloudflare Turnstile", level: ts ? "ok" : "warn", message: ts ? "Les 2 clés sont configurées." : "Clés absentes : l'ancien calcul anti-robot reste utilisé.", fix: ts ? undefined : "Ajoutez NEXT_PUBLIC_TURNSTILE_SITE_KEY et TURNSTILE_SECRET_KEY dans Vercel." },
     { id: "google", label: "Connexion avec Google", level: google ? "ok" : "warn", message: google ? "Identifiant client OAuth configuré." : "Désactivée : le bouton Google est masqué (connexion par e-mail ou téléphone uniquement).", fix: google ? undefined : "Créez un client OAuth Web dans Google Cloud Console puis ajoutez NEXT_PUBLIC_GOOGLE_CLIENT_ID dans Vercel." },
+    mail,
+    {
+      id: "cron",
+      label: "Purge planifiée (Vercel Cron)",
+      level: cron ? "ok" : "warn",
+      message: cron
+        ? "Configuré : purge quotidienne à 03:00 UTC (sessions expirées, jetons anciens, notifications lues de plus de 90 jours)."
+        : "Non configuré : la purge quotidienne ne s'exécute pas (sessions expirées et anciens jetons s'accumulent).",
+      fix: cron
+        ? undefined
+        : "Générez une clé aléatoire longue (ex. openssl rand -hex 32), ajoutez-la dans Vercel sous le nom CRON_SECRET (Production, Preview, Development), puis redéployez. Vercel Cron l'envoie dans l'en-tête Authorization.",
+    },
     storage,
   ];
 }

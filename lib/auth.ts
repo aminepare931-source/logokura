@@ -27,6 +27,11 @@ export async function verifyPassword(password: string, stored: string): Promise<
 
 const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
 
+/** Empreinte d'un jeton (session ou réinitialisation) : seul le hash est stocké en base. */
+export function hashToken(token: string): string {
+  return sha256(token);
+}
+
 export async function createSession(userId: string): Promise<void> {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86_400_000);

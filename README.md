@@ -35,15 +35,21 @@ app/
   layout.tsx                  <html>, titre, balises meta, styles de base
   page.tsx                    page d'accueil : rend legacy/shell.html tel quel
   manifest.ts                 installation sur l'écran d'accueil du téléphone (PWA)
-  api/                        routes serveur : auth (inscription, connexion, Google, mot de passe, session),
-                              messages, uploads, produits, boutiques, commandes, santé, diagnostic
+  api/                        routes serveur : auth (inscription, connexion, Google, mot de passe, mot de passe oublié,
+                              session), messages, notifications, uploads, produits, boutiques, commandes, santé,
+                              diagnostic, purge planifiée /api/cron/cleanup
 db/
-  schema.ts                   schéma Drizzle (users, shops, products, orders, messages, sessions…)
-drizzle/                      migrations SQL (0000 base, 0001 Google + images + paiement)
+  schema.ts                   schéma Drizzle (users, shops, products, orders, messages, notifications, sessions, password_resets)
+drizzle/                      migrations SQL (0000 base, 0001 Google + images + paiement, 0002 jetons de mot de passe oublié)
 lib/
   auth.ts                     hachage scrypt, sessions en base + cookie httpOnly
+  auth-emails.ts              modèles d'e-mails (lien de réinitialisation, compte Google)
   chat.ts                     résolution de l'interlocuteur (id, e-mail, nom de boutique)
+  cron.ts                     protection des tâches planifiées (CRON_SECRET)
+  mail.ts                     envoi d'e-mails via Brevo (API HTTP v3, sans SDK)
   storage.ts                  stockage des images : Vercel Blob → R2 (repli) → disque local (dev)
+vercel.json                   tâche planifiée Vercel Cron : purge quotidienne à 03:00 UTC
+.env.example                  modèle de toutes les variables d'environnement (sans vraie clé)
 legacy/shell.html             structure HTML de l'application d'origine + chargement des CSS/JS
 public/
   assets/                     images (produits, rayons, bannières), polices, icônes
@@ -72,9 +78,13 @@ tests/smoke.py                test de fumée (Playwright)
 | Filtres, catégories | `src/enhancements/09-…`, `10-…` |
 | Compte et paramètres | `src/enhancements/11-account-settings.js` |
 | Shopping en direct | `src/enhancements/12-shopping-live.js` |
-| Connexion / inscription (2 étapes, nouvel appareil) | `src/enhancements/31-auth-pro.js` et `37-google.js` |
+| Connexion / inscription (2 étapes, nouvel appareil), mot de passe oublié | `src/enhancements/31-auth-pro.js` et `37-google.js` |
 | Synchronisation des comptes et messagerie en ligne | `src/enhancements/38-messagerie-serveur.js`, `app/api/messages/` |
 | Stockage des images | `lib/storage.ts` |
+| Envoi d'e-mails (Brevo) et modèles | `lib/mail.ts`, `lib/auth-emails.ts` |
+| Mot de passe oublié (routes serveur) | `app/api/auth/forgot/route.ts`, `app/api/auth/reset/route.ts` |
+| Purge quotidienne (Vercel Cron) | `app/api/cron/cleanup/route.ts`, `vercel.json` |
+| Diagnostic (base, routes, services) | `lib/diagnostics.ts`, `app/diagnostic/page.tsx` |
 
 Après une modification dans `src/enhancements/` : `npm run build:legacy` (ou `npm run build`), puis commiter aussi `public/js/enhancements.js`.
 
@@ -96,24 +106,73 @@ et accessible à l'adresse `/boutique/123`. La page d'accueil existante n'est pa
 | `NEXT_PUBLIC_SITE_URL` | Adresse publique du site | — |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` | Anti-robot Cloudflare Turnstile | petit calcul anti-robot à la place |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Connexion / inscription avec Google (client OAuth **Web** créé dans Google Cloud Console ; origines autorisées : `https://logokura.vercel.app` et `http://localhost:3000`) | bouton Google masqué, connexion par e-mail ou téléphone uniquement |
-| `DATABASE_URL` | Base Neon (Postgres) : comptes, sessions, boutiques, produits, commandes, messages | routes serveur en 503, comptes et messagerie restent locaux |
+| `DATABASE_URL` | Base Neon (Postgres) : comptes, sessions, boutiques, produits, commandes, messages, notifications, jetons de mot de passe oublié | routes serveur en 503, comptes et messagerie restent locaux |
 | `BLOB_READ_WRITE_TOKEN` | Envoi des images sur Vercel Blob (offre Hobby gratuite) | repli sur R2 si les 5 variables `R2_*` sont présentes, sinon disque local (non conservé sur Vercel) |
+| `BREVO_API_KEY` + `BREVO_SENDER_EMAIL` (+ `BREVO_SENDER_NAME`, facultatif) | E-mails transactionnels via **Brevo** : lien de mot de passe oublié, message aux comptes Google | `/api/auth/forgot` répond 503 `mail_not_configured`, le reste du site fonctionne |
+| `CRON_SECRET` | Clé secrète de la purge planifiée : Vercel Cron envoie `Authorization: Bearer <CRON_SECRET>` à `/api/cron/cleanup` | la purge ne s'exécute pas (503 `cron_not_configured`), sessions expirées et vieux jetons s'accumulent |
 
-Après avoir ajouté ou modifié une variable `NEXT_PUBLIC_*`, relancez un déploiement (elle est intégrée au moment du build).
+Toutes les variables sont listées dans **`.env.example`** (sans vraie clé). Après avoir ajouté ou modifié une variable `NEXT_PUBLIC_*`, relancez un déploiement (elle est intégrée au moment du build).
+
+### Services branchés (tous gratuits, sans carte bancaire)
+
+| Besoin | Service | État | Offre gratuite |
+|---|---|---|---|
+| Base de données | **Neon** (PostgreSQL) | branché, 8 tables | 4 Go de stockage, 100 Go de transfert disque |
+| Images | **Vercel Blob** | branché | 1 Go, 2 000 écritures/mois |
+| Comptes | E-mail + mot de passe (scrypt, session cookie `httpOnly`) et **Google OAuth** | branché | gratuit |
+| Anti-robot | **Cloudflare Turnstile** | branché (repli : calcul local) | gratuit |
+| E-mails | **Brevo** (API HTTP v3) | code branché et testé (serveur Brevo simulé) ; **attend la clé API et l'adresse expéditrice** dans Vercel | 300 e-mails/jour |
+| Tâches planifiées | **Vercel Cron** → `/api/cron/cleanup` chaque nuit à 03:00 UTC | branché, protégé par `CRON_SECRET` | 2 tâches/jour sur Hobby |
+
+### Mot de passe oublié (Brevo)
+
+1. Sur l'écran de connexion, « Mot de passe oublié ? » ouvre le formulaire d'e-mail (`#v-oubli`).
+2. `POST /api/auth/forgot` répond toujours `{ ok: true }` (le même message que le compte existe ou non). Si le compte existe, un jeton aléatoire de 32 octets est créé : seul son **hash SHA-256** est stocké dans `password_resets`, avec une validité de **30 minutes**. L'e-mail part via Brevo avec un lien `https://logokura.vercel.app/#v-reset~JETON`.
+3. Quotas : 1 demande par minute et par compte, 3 par 15 minutes et par compte, 15 par 15 minutes et par IP (en mémoire d'instance).
+4. Le lien ouvre « Nouveau mot de passe » (`#v-reset~JETON`), même sur un appareil neuf (l'onboarding est sauté). `POST /api/auth/reset` vérifie le jeton, remplace le mot de passe (scrypt), marque le jeton comme utilisé, supprime tous les jetons du compte et **ferme toutes les sessions**. L'utilisateur se reconnecte avec le nouveau mot de passe.
+5. Un compte créé avec Google reçoit un e-mail explicatif (pas de lien de réinitialisation, aucun jeton créé).
+6. Sur un appareil qui connaissait déjà le compte, la connexion vérifie d'abord le mot de passe auprès du serveur (si le réseau répond) et met à jour l'empreinte locale ; hors ligne, la connexion locale reste possible.
+7. Si Brevo refuse l'envoi, la route répond 502 `mail_failed` et le jeton est retiré.
+
+### Purge planifiée (Vercel Cron)
+
+`vercel.json` déclare une tâche quotidienne (`0 3 * * *`) sur `GET /api/cron/cleanup`, protégée par `Authorization: Bearer <CRON_SECRET>` (comparaison à temps constant). La route supprime :
+
+- les **sessions expirées** ;
+- les **jetons de mot de passe oublié** de plus de 24 h (le lien n'est valable que 30 minutes) ;
+- les **notifications lues** de plus de 90 jours (les notifications non lues ne sont jamais supprimées par la purge).
+
+Sans `CRON_SECRET`, la route répond 503 `cron_not_configured` et ne supprime rien. Test manuel possible : `curl -H "Authorization: Bearer <CRON_SECRET>" https://logokura.vercel.app/api/cron/cleanup`.
+
+### Services qui demandent un compte ou une clé externe (prêts à brancher, pas encore actifs)
+
+| Besoin | Service envisagé | Ce qu'il faut fournir |
+|---|---|---|
+| Paiement Mobile Money (Orange Money, Moov Money, Wave) | **CinetPay** (agrégateur) ou direct opérateur | compte marchand + `CINETPAY_APIKEY`, `CINETPAY_SITE_ID`, URL de notification ; et brancher d'abord commandes/panier sur le serveur |
+| Surveillance des erreurs | **Sentry** (offre gratuite) | DSN du projet (`SENTRY_DSN`) |
+| Notifications push (téléphone, onglet fermé) | **Web Push** (VAPID, gratuit, sans compte) | générer les clés VAPID, ajouter un service worker et une table d'abonnements ; non testable dans cet environnement (le service push de Chrome y est refusé) |
+| Analyses d'audience | **Umami** (auto-hébergé ou cloud) ou **Vercel Analytics** | compte ou instance + identifiant de site |
+| Recherche produits avancée | **Meilisearch** (auto-hébergé) | serveur et clé de recherche |
+| Live public | **LiveKit** / **Cloudflare Stream** | compte et clés du service de streaming |
+
+Aucun de ces services n'est branché à ce jour : ajouter une variable sans code ne servirait à rien, et aucun n'est nécessaire au fonctionnement actuel du site.
 
 ## Limites actuelles (à connaître)
 
 - **Comptes et messagerie en ligne** : un compte créé avec un e-mail et un mot de passe est enregistré dans Neon (mot de passe haché avec scrypt, session par cookie `httpOnly` de 30 jours) ; un compte Google est vérifié côté serveur (`/api/auth/google`). Les messages entre ces comptes sont enregistrés dans Neon et arrivent sur tous les appareils par interrogation toutes les 3,5 s dans une conversation ouverte (20 s ailleurs, pour la pastille). Sur un nouvel appareil, la connexion par e-mail reconnaît le compte en ligne (`/api/auth/lookup`) et demande le mot de passe. Un compte sans e-mail (téléphone seul) reste local à l'appareil.
+- **Mot de passe oublié** : le parcours complet est en place (UI, routes, jetons hachés, quotas, sessions fermées). L'envoi réel des e-mails dépend de **Brevo** : tant que `BREVO_API_KEY` et `BREVO_SENDER_EMAIL` ne sont pas ajoutés dans Vercel, `/api/auth/forgot` répond 503 `mail_not_configured` et la page affiche « L'envoi d'e-mails n'est pas encore activé sur ce site ». Les tests ont été faits avec un serveur Brevo simulé, pas encore avec un envoi réel.
+- **Notifications** : la cloche d'application et la messagerie fonctionnent par interrogation périodique (pas de push téléphone tant que Web Push n'est pas ajouté, voir le tableau ci-dessus).
 - **Pas encore en ligne** : annonces, panier et commandes restent dans le navigateur (`localStorage`) de chaque appareil. Les boutiques de démonstration sans compte en ligne répondent automatiquement en local. L'envoi de photos et de messages vocaux dans une conversation en ligne n'est pas encore disponible (les routes `/api/uploads` et Vercel Blob sont prêtes pour les images).
 - **Shopping en direct** : la vidéo passe en WebRTC entre onglets du même navigateur (démo). Pour des lives publics, il faut un service de streaming (LiveKit, Agora, Cloudflare Stream…) et un serveur.
 - Les produits ajoutés pendant un direct (nom, prix, photo) ne sont pas des annonces du catalogue : le client écrit « Je le veux » au vendeur.
 
 ## Feuille de route conseillée
 
-1. **Annonces, commandes et paiements** : brancher le catalogue et les commandes sur les routes serveur existantes (Neon), puis ajouter les photos et vocaux dans la messagerie en ligne.
-2. **Suite de la migration Next.js** (la base est en place) : pages produits et boutiques rendues côté serveur (indispensable pour apparaître sur Google), puis composants React, page par page, en gardant l'ancien site actif.
-3. **Paiement mobile** (Orange Money, Moov Money, Wave) via un agrégateur.
-4. **Live public** avec un service de streaming.
+1. **Activer Brevo** : créer la clé API et valider l'adresse expéditrice dans Brevo, ajouter `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` et `BREVO_SENDER_NAME` dans Vercel, redéployer puis tester un vrai e-mail de mot de passe oublié (le diagnostic `/diagnostic` doit passer le check « E-mails transactionnels » à `ok`).
+2. **Annonces, commandes et paiements** : brancher le catalogue et les commandes sur les routes serveur existantes (Neon), puis ajouter les photos et vocaux dans la messagerie en ligne.
+3. **Suite de la migration Next.js** (la base est en place) : pages produits et boutiques rendues côté serveur (indispensable pour apparaître sur Google), puis composants React, page par page, en gardant l'ancien site actif.
+4. **Paiement mobile** (Orange Money, Moov Money, Wave) via un agrégateur (CinetPay…).
+5. **Live public** avec un service de streaming.
 
 ## Tests
 

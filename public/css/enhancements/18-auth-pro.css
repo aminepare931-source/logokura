@@ -124,3 +124,15 @@ html[data-theme=dark] .axben li{background:#ffffff10;border-color:#ffffff1a}
 .axgerr2{font-size:.85rem;text-align:center;color:var(--mut);line-height:1.4}
 .axgerr2.axbad{color:#d92d20}
 .axgerr2[hidden]{display:none}
+
+/* Mot de passe oublié et réinitialisation (lien reçu par e-mail, voir src/enhancements/31-auth-pro.js) */
+.axlr a{min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
+.axerr{display:none;padding:11px 13px;border-radius:10px;background:#fdecec;border:1px solid #f5c2c0;color:#8f1d16;font-size:.86rem;font-weight:600;line-height:1.45}
+.axerr.on{display:block}
+.axok{display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:12px;background:#e9f9f0;border:1px solid #b8e6cd;color:#14532d}
+.axok>svg{flex:none;margin-top:2px;color:#16a34a}
+.axok b{display:block;font-size:.95rem;margin-bottom:2px;word-break:break-word}
+.axok span{display:block;font-size:.86rem;line-height:1.45}
+html[data-theme=dark] .axerr{background:#3a1715;border-color:#7a2a24;color:#ffd6d2}
+html[data-theme=dark] .axok{background:#102b1c;border-color:#1f5a39;color:#c9f5dc}
+html[data-theme=dark] .axok>svg{color:#4ade80}

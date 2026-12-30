@@ -325,6 +325,34 @@ async function loginRemote(email,password){
   return null;
 }
 
+// Même empreinte locale que legacy/14-account-and-auth.js (h$sel$sha256).
+const netPwHash=async p=>{const SB=window.crypto&&crypto.subtle;if(!SB)return p;const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");const s=hx(crypto.getRandomValues(new Uint8Array(8)));return "h$"+s+"$"+hx(await SB.digest("SHA-256",new TextEncoder().encode(s+p)))};
+// Compte déjà présent sur cet appareil et en ligne : le mot de passe a pu être changé ou
+// réinitialisé sur un autre appareil (mot de passe oublié). On vérifie donc le mot de passe
+// auprès du serveur avant la vérification locale ; s'il est bon, l'empreinte de cet appareil
+// est mise à jour et la connexion normale continue. Hors ligne, la connexion locale reste possible.
+let netLoginBusy=false,netLoginSkip=false;
+document.addEventListener("click",async e=>{
+  if(netLoginSkip)return;
+  const b=e.target.closest('.ax [data-a="login"]');if(!b)return;
+  const fid=document.getElementById("fid"),fpw=document.getElementById("fpw");if(!fid||!fpw)return;
+  const em=fid.value.trim().toLowerCase();if(!em.includes("@"))return;
+  const ac=D.acct&&D.acct[em];if(!ac||!ac.srv)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(netLoginBusy)return;netLoginBusy=true;
+  const pw=fpw.value;
+  let v;
+  try{const {r,j}=await netLogin(em,pw);v={ok:r.ok&&!!(j&&j.user),user:j&&j.user||null,status:r.status,error:(j&&j.error)||""};}
+  catch(x){v={ok:false,offline:true,status:0,error:""}}
+  netLoginBusy=false;
+  if(v.ok){
+    ac.pw=await netPwHash(pw);ac.srv=v.user.id;if(window.MBF&&MBF.sv)MBF.sv();
+    netLoginSkip=true;b.click();netLoginSkip=false;return;
+  }
+  if(v.offline){netLoginSkip=true;b.click();netLoginSkip=false;return}
+  toast(v.error||(v.status===401||v.status===403?"Identifiant ou mot de passe incorrect":"Connexion en ligne impossible pour le moment. Réessayez dans un instant."));
+},true);
+
 // Un compte en ligne existe-t-il pour cette adresse ? (aucune donnée personnelle renvoyée)
 async function lookupEmail(email){
   try{

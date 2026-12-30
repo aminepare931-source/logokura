@@ -26,6 +26,17 @@ export const sessions = pgTable("sessions", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex("sessions_token_idx").on(t.tokenHash), index("sessions_user_idx").on(t.userId)]);
 
+// ── Réinitialisation du mot de passe (lien envoyé par e-mail via Brevo) ──
+// Seul le hash SHA-256 du jeton est stocké ; le jeton en clair n'existe que dans l'e-mail.
+export const passwordResets = pgTable("password_resets", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("password_resets_token_idx").on(t.tokenHash), index("password_resets_user_idx").on(t.userId)]);
+
 // ── Boutiques ────────────────────────────────────────────────────────────
 export const shops = pgTable("shops", {
   id: uuid("id").primaryKey().defaultRandom(),
