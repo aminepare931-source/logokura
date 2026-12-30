@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { put as putBlob } from "@vercel/blob";
 import { AwsClient } from "aws4fetch";
 
 /**
- * Deux backends :
- * - Cloudflare R2 (prod) si R2_* est configuré : 10 Go gratuits, sortie gratuite.
+ * Trois backends, choisis automatiquement :
+ * - Vercel Blob si BLOB_READ_WRITE_TOKEN est configuré (offre Hobby : 1 Go, 2 000 écritures/mois).
+ * - Cloudflare R2 si R2_* est configuré (10 Go gratuits, sortie gratuite).
  * - Disque local (.uploads/) en dev : servi par /api/uploads/<cle>.
  * L'application ne stocke en base qu'une URL, jamais l'image elle-même.
  */
@@ -55,11 +57,23 @@ function r2Config() {
 }
 
 export const usingR2 = () => r2Config() !== null;
+const blobToken = () => (process.env.BLOB_READ_WRITE_TOKEN || "").trim();
+export const usingBlob = () => blobToken() !== "";
 
 export async function putImage(data: Uint8Array, contentType: string): Promise<{ key: string; url: string }> {
   const ext = extensionFor(contentType);
   if (!ext) throw new Error("Type d'image non pris en charge");
   const key = `${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${ext}`;
+
+  if (blobToken()) {
+    const blob = await putBlob(key, Buffer.from(data), {
+      access: "public",
+      contentType,
+      addRandomSuffix: false,
+      token: blobToken(),
+    });
+    return { key, url: blob.url };
+  }
 
   const cfg = r2Config();
   if (!cfg) {

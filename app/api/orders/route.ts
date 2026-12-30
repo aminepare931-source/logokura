@@ -68,7 +68,7 @@ export async function POST(req: Request) {
       const total = items.reduce((s, it) => s + it.price * it.qty, 0);
       const [created] = await tx
         .insert(schema.orders)
-        .values({ userId: user.id, total, items, status: "En attente" })
+        .values({ userId: user.id, total, items, status: "En attente", payment: { provider: "Cash", status: "pending" } })
         .returning();
       return created;
     });

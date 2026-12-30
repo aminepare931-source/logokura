@@ -33,7 +33,7 @@ const gStatus=(msg,bad)=>{
 };
 
 // Crée ou retrouve le compte local à partir du profil Google vérifié par le serveur.
-const gEnter=p=>{
+const gEnter=(p,srvUser)=>{
  const email=String(p&&p.email||"").trim().toLowerCase();
  if(!email){gStatus("Google n’a pas transmis d’adresse e-mail. Réessayez avec un autre compte.",1);return}
  const accts=MBF.D.acct||(MBF.D.acct={});
@@ -59,6 +59,7 @@ const gEnter=p=>{
   accts[email]=acct;
  }
  if(acct.susp){gStatus("Ce compte est suspendu.",1);return}
+ if(srvUser&&srvUser.id)acct.srv=srvUser.id;
  MBF.D.user=acct;
  MBF.D.rem=email;
  MBF.note(existing?"Connexion avec Google":"Bienvenue sur "+BR);
@@ -73,12 +74,35 @@ const gCredential=res=>{
  const cred=res&&res.credential?String(res.credential):"";
  if(!cred||gPending)return;
  gPending=true;gStatus("Connexion à Google…",0);
- fetch("/api/auth/google",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credential:cred})})
+ const payload={credential:cred};
+ const rg=(S.view=="inscription"&&S.rg)||null;
+ if(rg){
+  const role=rg.role=="Vendeur"?"Vendeur":"Acheteur";
+  payload.role=role;
+  if(role=="Vendeur")payload.shopName=String(($q("rs")&&val("rs"))||"").trim();
+  payload.city=String(($q("rv")&&val("rv"))||MBF.D.ville||"").trim();
+ }else{
+  // Compte local antérieur (créé avant la synchronisation en ligne) : on transmet
+  // rôle / boutique / ville pour que le compte en ligne soit créé à l'identique.
+  try{
+   const seg=String(cred.split(".")[1]||"").replace(/-/g,"+").replace(/_/g,"/");
+   const jp=JSON.parse(decodeURIComponent(escape(atob(seg))));
+   const em=String((jp&&jp.email)||"").toLowerCase();
+   const loc=(MBF.D.acct||{})[em];
+   if(loc){
+    payload.role=loc.role=="Vendeur"?"Vendeur":"Acheteur";
+    if(payload.role=="Vendeur")payload.shopName=String(loc.boutique||"").trim();
+    payload.city=String(loc.ville||MBF.D.ville||"").trim();
+   }
+  }catch(e){}
+ }
+ fetch("/api/auth/google",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
   .then(r=>r.json().catch(()=>({})).then(j=>({ok:r.ok,j:j||{}})))
   .then(({ok,j})=>{
    gPending=false;
    if(!ok||!j.profile){gStatus(j.error||"Connexion Google impossible pour le moment. Réessayez.",1);return}
-   gEnter(j.profile);
+   if(window.MBFNet)MBFNet.setSession(j.user||null);
+   gEnter(j.profile,j.user);
   })
   .catch(()=>{gPending=false;gStatus("Connexion Google impossible : vérifiez votre connexion Internet puis réessayez.",1)});
 };

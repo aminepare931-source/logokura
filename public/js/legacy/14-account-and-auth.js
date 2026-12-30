@@ -52,7 +52,7 @@ V.reglages=()=>need(()=>{const u=D.user,t=S.rt||"Compte",[p,n]=nm(u.nom),P=D.pre
  if(t=="Compte")b=`<div class="g2">${fi("sp","Prénom","text",u.prenom||p)}${fi("sn","Nom","text",u.famille||n)}${sl("sv","Ville",VL,u.ville||D.ville)}${fi("se","E-mail","email",u.mail||(u.email.includes("@")?u.email:""))}</div><div class="fl">Langue<div class="tb" style="margin:0">${["Français","Mooré","Dioula","Fulfuldè","Gourmantchéma","Bissa","Dagara","Anglais"].map(l=>`<button data-a="lang" data-v="${l}" class="${P.lang==l?"on":""}">${l}</button>`).join("")}</div></div>${sl("sm","Paiement mobile",(window.MM_PAYS||["Orange Money","Moov Money","Wave"]),P.pay)}<div class="cks"><label><input type="checkbox" id="sc" ${P.nc?"checked":""}> Recevoir les notifications de commandes</label><label><input type="checkbox" id="sg" ${P.nm?"checked":""}> Recevoir les notifications de messages</label></div><button class="btn" style="justify-self:start" data-a="savea">${I("tick",16)} Enregistrer</button>`;
  else if(t=="Profil")b=`${fi("pt","Téléphone","tel",u.tel||"")}<label class="fl">À propos<textarea class="fi" id="pa" style="min-height:100px">${esc(u.apropos||"")}</textarea></label><button class="btn" style="justify-self:start" data-a="savep">${I("tick",16)} Enregistrer</button>`;
  else if(t=="Boutique")b=seller()?`${fi("bn","Nom de la boutique","text",u.boutique||u.nom)}<label class="fl">Description<textarea class="fi" id="bd" style="min-height:100px">${esc(u.bdesc||"")}</textarea></label><button class="btn" style="justify-self:start" data-a="saveb">${I("tick",16)} Enregistrer</button>`:empty("Pas de boutique","Passez en compte vendeur pour ouvrir votre boutique.","");
- else b=`${fi("cp","Nouveau mot de passe","password","","Au moins 8 caractères")}<button class="btn" style="justify-self:start" data-a="savesec">${I("tick",16)} Changer le mot de passe</button><button class="btn" style="background:#e11d48;justify-self:start" data-a="delacc">${S.del?"Confirmer la suppression du compte":"Supprimer mon compte"}</button>`;
+ else{const on=!!(window.MBFNet&&MBFNet.enabled());b=`${on?fi("cp0","Mot de passe actuel","password","","Votre mot de passe actuel"):""}${fi("cp","Nouveau mot de passe","password","","Au moins 8 caractères")}<button class="btn" style="justify-self:start" data-a="savesec">${I("tick",16)} Changer le mot de passe</button><button class="btn" style="background:#e11d48;justify-self:start" data-a="delacc">${S.del?"Confirmer la suppression du compte":"Supprimer mon compte"}</button>`}
  return `<h1 style="font-size:2rem;font-weight:800;letter-spacing:-.02em;margin-bottom:22px">Paramètres</h1><div class="tb">${["Compte","Profil","Boutique","Sécurité"].map(x=>`<button data-a="rtab" data-v="${x}" class="${t==x?"on":""}">${x}</button>`).join("")}</div><div class="fc" style="border-radius:26px">${b}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:28px"><div><b style="font-size:1.1rem">Apparence</b><div style="color:var(--mut);font-size:.8rem">Mode ${document.documentElement.dataset.theme=="dark"?"sombre":"clair"}</div></div><button class="btn o" style="padding:13px 22px" data-z="th">${I("moon",18)} Mode sombre</button></div>`});
 
 const fin=(a,k)=>{D.user=a;D.acct[k]=Object.assign(D.acct[k]||{},a);sv()};
@@ -61,11 +61,22 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-a]")
  else if(a=="role"){const r=S.rg=S.rg||{step:1};r.role=v;r.l=t.dataset.l;render_keep()}
  else if(a=="rnext"){S.rg=S.rg||{role:"Acheteur"};S.rg.step=2;render()}
  else if(a=="rdone"){const k=idn(),r=S.rg,nm2=(g("rfn")+" "+g("rn")).trim();if(!g("rfn")||!g("fid")||g("rw").length<8)return toast("Remplissez tous les champs (mot de passe : 8 caractères minimum)");if(D.acct[k])return toast("Un compte existe déjà avec cet identifiant");
-  const a2={key:k,nom:nm2,prenom:g("rfn"),famille:g("rn"),email:k,tel:k.includes("@")?"":k,pw:await hp(g("rw")),role:r.role,ville:g("rv"),boutique:g("rs")||nm2};D.ville=g("rv");fin(a2,k);note("Bienvenue sur "+BRAND);S.rg=null;go(S.next||"compte");S.next=null}
- else if(a=="login"){const k=idn(),ac=D.acct[k];if(!ac||!(await chk(ac,g("fpw"))))return toast("Identifiant ou mot de passe incorrect");if(ac.susp)return toast("Ce compte est suspendu");
+  const rpw=g("rw");
+  const a2={key:k,nom:nm2,prenom:g("rfn"),famille:g("rn"),email:k,tel:k.includes("@")?"":k,pw:await hp(rpw),role:r.role,ville:g("rv"),boutique:g("rs")||nm2};D.ville=g("rv");fin(a2,k);
+  if(window.MBFNet)await MBFNet.afterRegister(a2.email,rpw,a2);
+  note("Bienvenue sur "+BRAND);S.rg=null;go(S.next||"compte");S.next=null}
+ else if(a=="login"){const k=idn(),pw=g("fpw");let ac=D.acct[k];
+  if(!ac&&window.MBFNet&&k.includes("@")){
+   // Nouvel appareil : le compte peut exister uniquement en ligne (e-mail + mot de passe).
+   const ru=await MBFNet.loginRemote(k,pw);
+   if(ru){const full=String(ru.name||"").trim(),ps=full.split(/\s+/);
+    ac={key:k,email:k,mail:k,nom:full||k,prenom:ps[0]||"",famille:ps.slice(1).join(" "),pw:await hp(pw),role:ru.role==="Vendeur"?"Vendeur":"Acheteur",ville:ru.city||D.ville||VL[0],boutique:ru.shopName||full||k,srv:ru.id,tel:""};
+    D.acct[k]=ac;if(VL.includes(ac.ville))D.ville=ac.ville;sv();}
+  }
+  if(!ac||!(await chk(ac,pw)))return toast("Identifiant ou mot de passe incorrect");if(ac.susp)return toast("Ce compte est suspendu");
   const sp=g("fsp");if(sp=="Administrer"&&!ac.role.startsWith("Admin"))return toast("Ce compte n’est pas administrateur");if(sp=="Vendre"&&ac.role=="Acheteur")return toast("Ce compte est un compte acheteur");
-  D.rem=gc("frm")?g("fid"):"";D.user=ac;sv();go(S.next||(sp=="Administrer"?"admin":sp=="Vendre"?"tableau":"home"));S.next=null}
- else if(a=="out"){D.user=null;sv();go("home")}
+  D.rem=gc("frm")?g("fid"):"";D.user=ac;if(window.MBFNet)await MBFNet.afterLogin(ac,pw);sv();go(S.next||(sp=="Administrer"?"admin":sp=="Vendre"?"tableau":"home"));S.next=null}
+ else if(a=="out"){if(window.MBFNet)await MBFNet.afterLogout();D.user=null;sv();go("home")}
  else if(a=="addr"){if(!g("ad1"))return toast("Donnez un nom à l’adresse");D.addr.push({n:g("ad1"),v:g("ad2"),q:g("ad3")||"—"});sv();render_keep()}
  else if(a=="adel"){D.addr.splice(+v,1);sv();render_keep()}
  else if(a=="ntab"){S.nt=v;render_keep()}else if(a=="rtab"){S.rt=v;S.del=0;render()}
@@ -73,7 +84,13 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-a]")
  else if(a=="savea"){const u=D.user;u.prenom=g("sp");u.famille=g("sn");u.nom=(g("sp")+" "+g("sn")).trim()||u.nom;u.ville=g("sv");u.mail=g("se");D.ville=g("sv");D.pref.pay=g("sm");D.pref.nc=gc("sc");D.pref.nm=gc("sg");usave();toast("Réglages enregistrés");render_keep()}
  else if(a=="savep"){D.user.tel=g("pt");D.user.apropos=g("pa");usave();toast("Profil enregistré")}
  else if(a=="saveb"){D.user.boutique=g("bn")||D.user.nom;D.user.bdesc=g("bd");usave();toast("Boutique enregistrée")}
- else if(a=="savesec"){if(g("cp").length<8)return toast("8 caractères minimum");D.user.pw=await hp(g("cp"));usave();toast("Mot de passe modifié")}
+ else if(a=="savesec"){const nw=g("cp");if(nw.length<8)return toast("8 caractères minimum");
+  if(window.MBFNet&&MBFNet.enabled()){
+   const cur=g("cp0");if(!cur)return toast("Saisissez votre mot de passe actuel");
+   const res=await MBFNet.changePassword(cur,nw);
+   if(!res.ok)return toast(res.error||"Mot de passe non modifié");
+  }
+  D.user.pw=await hp(nw);usave();toast("Mot de passe modifié")}
  else if(a=="delacc"){if(!S.del){S.del=1;return render()}delete D.acct[ukey()];D.user=null;S.del=0;sv();go("home")}});
 const s0=showP;showP=function(id){D.vus=[+id,...D.vus.filter(x=>x!=id)].slice(0,8);sv();s0(id)};
 })();

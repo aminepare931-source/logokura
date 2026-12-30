@@ -43,7 +43,7 @@ export async function GET(req: Request) {
           category: schema.products.category,
           city: schema.products.city,
           stock: schema.products.stock,
-          imageUrl: schema.products.imageUrl,
+          imageKeys: schema.products.imageKeys,
           videoUrl: schema.products.videoUrl,
           videoPosterUrl: schema.products.videoPosterUrl,
           createdAt: schema.products.createdAt,
@@ -72,6 +72,7 @@ type CreateBody = {
   category?: unknown;
   city?: unknown;
   stock?: unknown;
+  imageKeys?: unknown;
   imageUrl?: unknown;
   videoUrl?: unknown;
   videoPosterUrl?: unknown;
@@ -99,10 +100,14 @@ export async function POST(req: Request) {
       if (rows[0].ownerId !== user.id && !isAdmin(user)) throw forbidden("Cette boutique ne vous appartient pas");
     }
 
-    let imageUrl: string | null = null;
-    if (typeof b.imageUrl === "string" && b.imageUrl) {
-      if (!/^(\/api\/uploads\/|https:\/\/)/.test(b.imageUrl)) throw badRequest("URL d'image invalide (utilisez /api/uploads)");
-      imageUrl = b.imageUrl.slice(0, 500);
+    // Images : nouvelle forme imageKeys (liste d'URL) ; l'ancienne imageUrl reste acceptée.
+    const rawImages = Array.isArray(b.imageKeys) ? b.imageKeys : typeof b.imageUrl === "string" && b.imageUrl ? [b.imageUrl] : [];
+    if (rawImages.length > 8) throw badRequest("8 images maximum par annonce");
+    const imageKeys: string[] = [];
+    for (const raw of rawImages) {
+      const url = normalizeMediaUrl(raw, 500);
+      if (!url) throw badRequest("URL d'image invalide (utilisez /api/uploads)");
+      imageKeys.push(url);
     }
 
     let videoUrl: string | null = null;
@@ -126,7 +131,7 @@ export async function POST(req: Request) {
         category: typeof b.category === "string" && b.category ? b.category.slice(0, 60) : "divers",
         city: typeof b.city === "string" && b.city ? b.city.slice(0, 60) : user.city,
         stock: Math.max(0, Math.min(9999, Math.round(Number(b.stock) || 1))),
-        imageUrl,
+        imageKeys,
         videoUrl,
         videoPosterUrl,
       })

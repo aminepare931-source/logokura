@@ -27,14 +27,24 @@ export async function POST(req: Request) {
     const existing = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
     if (existing.length) throw conflict("Un compte existe déjà avec cet e-mail");
 
+    const shop = role === "Vendeur" ? shopName || name : "";
+    if (shop) {
+      const [taken] = await db.select({ ownerId: schema.shops.ownerId }).from(schema.shops).where(eq(schema.shops.name, shop)).limit(1);
+      if (taken && taken.ownerId) throw conflict("Ce nom de boutique est déjà utilisé. Choisissez-en un autre.");
+    }
+
     const [user] = await db
       .insert(schema.users)
-      .values({ email, name, passwordHash: await hashPassword(password), role, shopName: shopName || null, city })
+      .values({ email, name, passwordHash: await hashPassword(password), role, shopName: shop || null, city })
       .returning({ id: schema.users.id, email: schema.users.email, name: schema.users.name, role: schema.users.role, shopName: schema.users.shopName, city: schema.users.city });
 
-    if (role === "Vendeur") {
-      const shop = shopName || name;
-      await db.insert(schema.shops).values({ name: shop, ownerId: user.id, city }).onConflictDoNothing();
+    if (shop) {
+      const [shopRow] = await db.select({ id: schema.shops.id, ownerId: schema.shops.ownerId }).from(schema.shops).where(eq(schema.shops.name, shop)).limit(1);
+      if (shopRow) {
+        if (!shopRow.ownerId) await db.update(schema.shops).set({ ownerId: user.id }).where(eq(schema.shops.id, shopRow.id));
+      } else {
+        await db.insert(schema.shops).values({ name: shop, ownerId: user.id, city });
+      }
     }
 
     await createSession(user.id);

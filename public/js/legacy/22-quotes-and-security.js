@@ -64,7 +64,12 @@ const ch=V.chat;V.chat=()=>{let h=ch();const v=S.rid;
 function deco4(){if(S.view=="chat"&&D.blk.includes(S.rid)&&!$$("#blkn").length){$$(".qk,.cp2").forEach(x=>x.remove());const c=document.querySelector(".cvw");if(c)c.insertAdjacentHTML("beforeend",`<div id="blkn" style="padding:18px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line)"><span style="color:var(--mut)">Vous avez bloqué ${esc(S.rid)}.</span><button class="btn o" data-l="unb" data-v="${esc(S.rid)}">Débloquer</button></div>`)}
  if(S.view=="recues")$$("#app .xb").forEach(x=>{if(x.dataset.h)return;x.dataset.h=1;const b=x.querySelector("[data-l=inv]");if(b)x.insertAdjacentHTML("beforeend",`<button class="btn o" style="padding:9px 16px" data-l="hist" data-v="${b.dataset.v}">${ico("users",15)} Historique du client</button>`)});spark()}
 let mr,chunks=[];
-const pushM=o=>{const v=S.rid;(D.msgs[v]=D.msgs[v]||[]).push(Object.assign({me:1,ts:Date.now(),t:""},o));sv();render_keep();setTimeout(()=>{(D.msgs[v]=D.msgs[v]||[]).push({me:0,t:"Bien reçu, merci.",ts:Date.now()});sv();if(S.view=="chat"&&S.rid==v)render_keep()},1400)};
+const pushM=o=>{const v=S.rid;
+ if(window.MBFNet&&MBFNet.enabled()){
+  if(o&&o.t&&!o.doc&&!o.aud&&!o.img){MBFNet.send(v,o.t);return}
+  toast("Les pièces jointes et messages vocaux ne sont pas encore disponibles dans la messagerie en ligne.");return;
+ }
+ (D.msgs[v]=D.msgs[v]||[]).push(Object.assign({me:1,ts:Date.now(),t:""},o));sv();render_keep();setTimeout(()=>{(D.msgs[v]=D.msgs[v]||[]).push({me:0,t:"Bien reçu, merci.",ts:Date.now()});sv();if(S.view=="chat"&&S.rid==v)render_keep()},1400)};
 document.addEventListener("click",e=>{if(e.target.closest('[data-m="send"],[data-m="q"]'))setTimeout(()=>{const c=document.querySelector(".cvb");if(S.view=="chat"&&c&&!$$("#typ").length)c.insertAdjacentHTML("beforeend",'<div class="mb th" id="typ" style="letter-spacing:3px">• • •</div>')},250)},true);
 document.addEventListener("change",async e=>{if(e.target.id!="attf"||!e.target.files[0])return;const f=e.target.files[0];if(f.size>8e5)return toast("Fichier trop lourd (800 Ko maximum)");pushM({doc:{n:f.name,d:await rdU(f)}})});
 

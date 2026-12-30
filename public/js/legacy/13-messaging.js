@@ -33,17 +33,25 @@ function reply(v,t){const p=D.ctx[v]&&prod(D.ctx[v]);let r="Bonjour, merci pour 
  if(/prix/i.test(t))r=p?`Le prix est de ${fmt(p.p)}. Nous proposons aussi un prix de gros à partir de 10 pièces.`:"Dites-moi quel produit vous intéresse et je vous donne le prix.";
  else if(/dispo/i.test(t))r="Oui, il est disponible.";else if(/livr/i.test(t))r=`Oui, nous livrons à ${D.ville}.`;else if(/devis/i.test(t))r="Bien reçu, je prépare le devis et je vous l’envoie.";
  const ac=Object.values(D.acct).find(a=>(a.boutique||a.nom)==v);if(ac&&ac.ar)r=ac.ar;D.msgs[v].push({me:0,t:r,ts:Date.now()});const here=S.view=="chat"&&S.rid==v;if(!here)D.unread[v]=(D.unread[v]||0)+1;note("Nouveau message de "+v);sv();if(here)render_keep();sbadge()}
-function push(v,t,img){(D.msgs[v]=D.msgs[v]||[]).push({me:1,t,ts:Date.now(),img});sv();render_keep();setTimeout(()=>reply(v,t||"photo"),1300)}
+function local(v,t,img){(D.msgs[v]=D.msgs[v]||[]).push({me:1,t,ts:Date.now(),img});sv();render_keep();setTimeout(()=>reply(v,t||"photo"),1300)}
+function push(v,t,img){
+ if(window.MBFNet&&MBFNet.enabled()){
+  if(img){toast("Les photos dans la messagerie en ligne arrivent bientôt.");return}
+  MBFNet.send(v,t).then(r=>{if(r&&r.fallback)local(v,t,img)}).catch(()=>{});
+  return;
+ }
+ local(v,t,img);
+}
 function sbadge(){const n=Object.values(D.unread).reduce((a,b)=>a+b,0),b=document.querySelector('#side .si[data-go="messages"]');if(!b)return;const o=b.querySelector(".bd");if(o)o.remove();if(n)b.insertAdjacentHTML("beforeend",`<span class="bd" style="margin-left:auto">${n}</span>`)}
 const r0=render;render=function(){r0();sbadge()};
 document.addEventListener("click",e=>{const c=e.target.closest('[data-x="chat"]');if(c&&S.view=="produit"){D.ctx[c.dataset.v]=S.rid;sv()}},true);
 document.addEventListener("click",e=>{const t=e.target.closest("[data-m]");if(!t)return;const m=t.dataset.m,v=S.rid,i=document.getElementById("mt");
  if(m=="open")go("chat",t.dataset.v);
- else if(m=="send"){const x=i.value.trim();if(x)push(v,x)}
+ else if(m=="send"){const x=i.value.trim();if(x){i.value="";push(v,x)}}
  else if(m=="q")push(v,t.dataset.v);
  else if(m=="devis"||m=="prix"){const p=D.ctx[v]&&prod(D.ctx[v]);i.value=m=="devis"?`Bonjour, pouvez-vous m’envoyer un devis pour ${p?p.n:"ce produit"} ?`:`Je vous propose ___ F pour ${p?p.n:"ce produit"}.`;i.focus()}
  else if(m=="img")document.getElementById("mf").click()});
-document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="mt"){const x=e.target.value.trim();if(x)push(S.rid,x)}});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="mt"){const x=e.target.value.trim();if(x){e.target.value="";push(S.rid,x)}}});
 document.addEventListener("input",e=>{if(e.target.id=="cq"){S.cq=e.target.value;$("#cl2").innerHTML=clist()}});
 document.addEventListener("change",e=>{if(e.target.id!="mf"||!e.target.files[0])return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);push(S.rid,"",c.toDataURL("image/webp",.75))};im.src=r.result};r.readAsDataURL(e.target.files[0])});
 sbadge();

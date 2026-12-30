@@ -1,7 +1,9 @@
 // Connexion et inscription façon grandes plateformes (Jumia, Amazon, AliExpress) — décembre 2026.
 // • Page dédiée plein écran : plus d'en-tête ni de barre du bas, juste le logo, un retour et l'aide.
 // • Connexion en deux temps : on saisit d'abord son e-mail ou son téléphone, puis le mot de passe.
-//   Si aucun compte n'existe pour cet identifiant, on passe directement à l'inscription, identifiant déjà rempli.
+//   Si aucun compte n'existe pour cet identifiant (ni sur l'appareil, ni en ligne), on passe directement
+//   à l'inscription, identifiant déjà rempli. Un compte en ligne trouvé sur un autre appareil affiche
+//   l'écran mot de passe.
 // • Inscription sur une seule page (profil, rôle acheteur/vendeur, mot de passe). L'e-mail suffit : le téléphone est facultatif.
 // • Connexion / inscription avec Google (bouton officiel) : voir 37-google.js, actif si NEXT_PUBLIC_GOOGLE_CLIENT_ID est configuré.
 // • Sur PC, un panneau illustré à gauche rappelle les avantages ; sur mobile, formulaire seul.
@@ -46,6 +48,16 @@ V.connexion=()=>{const a=AX();
    +'<label class="fl">Mot de passe<input class="fi" id="fpw" type="password" autocomplete="current-password" placeholder="Votre mot de passe"></label>'
    +'<label class="axchk"><input type="checkbox" id="frm" '+(D.rem?"checked":"")+'> Rester connecté et retenir mon identifiant</label>'
    +'<button class="btn go" data-a="login">Se connecter</button>'+(ac.google?gbox("continue_with"):"")+terms)}
+ // Nouvel appareil : le compte existe en ligne (vérifié par /api/auth/lookup) mais pas encore ici.
+ if(a.step==2&&a.remote&&!D.acct[a.key]){
+  const who='<div class="axwho"><span class="axav">'+ini(a.remote)+'</span><div><b>'+esc(mask(a.remote))+'</b><small>Compte en ligne '+esc(BR)+'</small></div><button type="button" class="axedit" data-axe="edit">Modifier</button></div>'
+   +'<div hidden><select id="cc">'+CCL.map(([c])=>'<option '+(c==a.cc?"selected":"")+'>'+c+'</option>').join("")+'</select><input id="fid" autocomplete="username" value="'+esc(a.id)+'"><input id="fsp" value="Acheter"></div>';
+  return shell("connexion","Bon retour !","Entrez le mot de passe de votre compte pour vous connecter sur cet appareil.",
+   who
+   +'<label class="fl">Mot de passe<input class="fi" id="fpw" type="password" autocomplete="current-password" placeholder="Votre mot de passe"></label>'
+   +'<label class="axchk"><input type="checkbox" id="frm" '+(D.rem?"checked":"")+'> Rester connecté et retenir mon identifiant</label>'
+   +'<button class="btn go" data-a="login">Se connecter</button>'+gbox("continue_with")+terms
+   +'<div class="axswitch">Pas encore de compte ? <a data-axe="toreg">Créer un compte</a></div>')}
  a.step=1;
  return shell("connexion","Connexion ou inscription","Saisissez votre e-mail ou votre numéro de téléphone pour vous connecter ou créer un compte.",
   idField(a.id||D.rem||"")+'<button type="button" class="btn axgo" data-axe="next">Continuer</button>'+gbox("continue_with")+terms
@@ -74,10 +86,13 @@ const axTag=()=>{const on=AV.includes(S.view)&&!!app.querySelector(".ax");docume
  if(on){const a=S.ax;const sel=app.querySelector("select.axcc");if(sel&&a&&a.cc)sel.value=a.cc;const pw=$q("fpw");if(pw&&S.view=="connexion"&&!mob())setTimeout(()=>pw.focus({preventScroll:true}),0)}};
 new MutationObserver(axTag).observe(app,{childList:true});axTag();
 
-const goStep=()=>{const x=val("fid"),e=idErr(x),inp=$q("fid");
+const goStep=async()=>{const x=val("fid"),e=idErr(x),inp=$q("fid");
  if(e){let m=app.querySelector('.xer[data-e="fid"]');if(!m){m=document.createElement("small");m.className="xer";m.dataset.e="fid";inp.closest("label").after(m)}m.textContent=e;inp.classList.add("xbad");inp.focus();return}
- const a=AX(),k=keyOf(x);a.id=x.trim();a.cc=(document.getElementById("cc")||{}).value||"";a.key=k;
- if(D.acct[k]){a.step=2;render()}else{a.fresh=1;S.rg={role:"Acheteur",l:"Acheter",step:2};go("inscription")}};
+ const a=AX(),k=keyOf(x);a.id=x.trim();a.cc=(document.getElementById("cc")||{}).value||"";a.key=k;a.remote="";
+ if(D.acct[k]){a.step=2;render();return}
+ // Compte créé sur un autre appareil : on demande le mot de passe au lieu de renvoyer vers l'inscription.
+ if(k.includes("@")&&window.MBFNet&&await MBFNet.lookupEmail(k)){a.remote=k;a.step=2;render();return}
+ a.fresh=1;S.rg={role:"Acheteur",l:"Acheter",step:2};go("inscription")};
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-axe],[data-axr],[data-axb]");if(!b||!b.closest(".ax"))return;e.preventDefault();
  if(b.dataset.axb!==undefined){if(S.ax&&S.ax.step==2&&S.view=="connexion"){S.ax.step=1;return render()}return go("home")}

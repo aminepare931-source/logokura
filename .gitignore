@@ -17,3 +17,4 @@ next-env.d.ts
 # brouillons locaux (scripts/exports jetables)
 .env-export.tmp
 .verify-db.*
+.env*
