@@ -35,6 +35,15 @@ app/
   layout.tsx                  <html>, titre, balises meta, styles de base
   page.tsx                    page d'accueil : rend legacy/shell.html tel quel
   manifest.ts                 installation sur l'écran d'accueil du téléphone (PWA)
+  api/                        routes serveur : auth (inscription, connexion, Google, mot de passe, session),
+                              messages, uploads, produits, boutiques, commandes, santé, diagnostic
+db/
+  schema.ts                   schéma Drizzle (users, shops, products, orders, messages, sessions…)
+drizzle/                      migrations SQL (0000 base, 0001 Google + images + paiement)
+lib/
+  auth.ts                     hachage scrypt, sessions en base + cookie httpOnly
+  chat.ts                     résolution de l'interlocuteur (id, e-mail, nom de boutique)
+  storage.ts                  stockage des images : Vercel Blob → R2 (repli) → disque local (dev)
 legacy/shell.html             structure HTML de l'application d'origine + chargement des CSS/JS
 public/
   assets/                     images (produits, rayons, bannières), polices, icônes
@@ -45,7 +54,7 @@ public/
   js/
     legacy/                   modules d'origine, 01 → 23, chargés dans l'ordre (ils partagent leurs variables)
     enhancements.js           GÉNÉRÉ par « npm run build:legacy » : ne pas modifier à la main
-src/enhancements/             sources des fonctionnalités ajoutées, un fichier par fonctionnalité (00 → 13)
+src/enhancements/             sources des fonctionnalités ajoutées, un fichier par fonctionnalité (00 → 38)
 build.mjs                     assemble src/enhancements/ en public/js/enhancements.js
 tests/smoke.py                test de fumée (Playwright)
 ```
@@ -63,6 +72,9 @@ tests/smoke.py                test de fumée (Playwright)
 | Filtres, catégories | `src/enhancements/09-…`, `10-…` |
 | Compte et paramètres | `src/enhancements/11-account-settings.js` |
 | Shopping en direct | `src/enhancements/12-shopping-live.js` |
+| Connexion / inscription (2 étapes, nouvel appareil) | `src/enhancements/31-auth-pro.js` et `37-google.js` |
+| Synchronisation des comptes et messagerie en ligne | `src/enhancements/38-messagerie-serveur.js`, `app/api/messages/` |
+| Stockage des images | `lib/storage.ts` |
 
 Après une modification dans `src/enhancements/` : `npm run build:legacy` (ou `npm run build`), puis commiter aussi `public/js/enhancements.js`.
 
@@ -84,20 +96,21 @@ et accessible à l'adresse `/boutique/123`. La page d'accueil existante n'est pa
 | `NEXT_PUBLIC_SITE_URL` | Adresse publique du site | — |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` | Anti-robot Cloudflare Turnstile | petit calcul anti-robot à la place |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Connexion / inscription avec Google (client OAuth **Web** créé dans Google Cloud Console ; origines autorisées : `https://logokura.vercel.app` et `http://localhost:3000`) | bouton Google masqué, connexion par e-mail ou téléphone uniquement |
+| `DATABASE_URL` | Base Neon (Postgres) : comptes, sessions, boutiques, produits, commandes, messages | routes serveur en 503, comptes et messagerie restent locaux |
+| `BLOB_READ_WRITE_TOKEN` | Envoi des images sur Vercel Blob (offre Hobby gratuite) | repli sur R2 si les 5 variables `R2_*` sont présentes, sinon disque local (non conservé sur Vercel) |
 
 Après avoir ajouté ou modifié une variable `NEXT_PUBLIC_*`, relancez un déploiement (elle est intégrée au moment du build).
 
 ## Limites actuelles (à connaître)
 
-- **Pas de serveur** : comptes, annonces, commandes et messages sont enregistrés dans le navigateur (`localStorage`) de chaque appareil.
-  Deux personnes ne voient donc pas les mêmes données. Les mots de passe, le captcha et le blocage après 5 essais sont gérés côté navigateur : ce sont des garde-fous, pas une vraie sécurité.
-  Pour Google, le jeton d'identité est bien vérifié côté serveur (`/api/auth/google`) avant de créer le compte local : l'adresse e-mail est authentique, mais le compte reste sur l'appareil.
+- **Comptes et messagerie en ligne** : un compte créé avec un e-mail et un mot de passe est enregistré dans Neon (mot de passe haché avec scrypt, session par cookie `httpOnly` de 30 jours) ; un compte Google est vérifié côté serveur (`/api/auth/google`). Les messages entre ces comptes sont enregistrés dans Neon et arrivent sur tous les appareils par interrogation toutes les 3,5 s dans une conversation ouverte (20 s ailleurs, pour la pastille). Sur un nouvel appareil, la connexion par e-mail reconnaît le compte en ligne (`/api/auth/lookup`) et demande le mot de passe. Un compte sans e-mail (téléphone seul) reste local à l'appareil.
+- **Pas encore en ligne** : annonces, panier et commandes restent dans le navigateur (`localStorage`) de chaque appareil. Les boutiques de démonstration sans compte en ligne répondent automatiquement en local. L'envoi de photos et de messages vocaux dans une conversation en ligne n'est pas encore disponible (les routes `/api/uploads` et Vercel Blob sont prêtes pour les images).
 - **Shopping en direct** : la vidéo passe en WebRTC entre onglets du même navigateur (démo). Pour des lives publics, il faut un service de streaming (LiveKit, Agora, Cloudflare Stream…) et un serveur.
 - Les produits ajoutés pendant un direct (nom, prix, photo) ne sont pas des annonces du catalogue : le client écrit « Je le veux » au vendeur.
 
 ## Feuille de route conseillée
 
-1. **Base de données et comptes** : Supabase (PostgreSQL, authentification, stockage des photos) pour partager les données entre utilisateurs.
+1. **Annonces, commandes et paiements** : brancher le catalogue et les commandes sur les routes serveur existantes (Neon), puis ajouter les photos et vocaux dans la messagerie en ligne.
 2. **Suite de la migration Next.js** (la base est en place) : pages produits et boutiques rendues côté serveur (indispensable pour apparaître sur Google), puis composants React, page par page, en gardant l'ancien site actif.
 3. **Paiement mobile** (Orange Money, Moov Money, Wave) via un agrégateur.
 4. **Live public** avec un service de streaming.

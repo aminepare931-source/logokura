@@ -176,11 +176,20 @@ export function otherConfig(): Check[] {
   const has = (k: string) => Boolean(process.env[k]?.trim());
   const ts = has("NEXT_PUBLIC_TURNSTILE_SITE_KEY") && has("TURNSTILE_SECRET_KEY");
   const google = has("NEXT_PUBLIC_GOOGLE_CLIENT_ID");
+  const blob = has("BLOB_READ_WRITE_TOKEN");
   const r2 = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET", "R2_PUBLIC_URL"].every(has);
+  // Même ordre que lib/storage.ts : Vercel Blob, puis R2 (repli), puis disque local en développement.
+  const storage: Check = blob
+    ? { id: "storage", label: "Stockage des photos (Vercel Blob)", level: "ok", message: "Configuré (offre Hobby : 1 Go, 2 000 écritures/mois)." }
+    : r2
+      ? { id: "storage", label: "Stockage des photos (Cloudflare R2)", level: "ok", message: "Configuré (repli)." }
+      : process.env.VERCEL
+        ? { id: "storage", label: "Stockage des photos", level: "warn", message: "Aucun stockage configuré : les envois de photos ne seront pas conservés en production.", fix: "Ajoutez BLOB_READ_WRITE_TOKEN (Vercel Blob) dans Vercel." }
+        : { id: "storage", label: "Stockage des photos", level: "ok", message: "Développement : photos enregistrées sur le disque local." };
   return [
     { id: "turnstile", label: "Cloudflare Turnstile", level: ts ? "ok" : "warn", message: ts ? "Les 2 clés sont configurées." : "Clés absentes : l'ancien calcul anti-robot reste utilisé.", fix: ts ? undefined : "Ajoutez NEXT_PUBLIC_TURNSTILE_SITE_KEY et TURNSTILE_SECRET_KEY dans Vercel." },
     { id: "google", label: "Connexion avec Google", level: google ? "ok" : "warn", message: google ? "Identifiant client OAuth configuré." : "Désactivée : le bouton Google est masqué (connexion par e-mail ou téléphone uniquement).", fix: google ? undefined : "Créez un client OAuth Web dans Google Cloud Console puis ajoutez NEXT_PUBLIC_GOOGLE_CLIENT_ID dans Vercel." },
-    { id: "r2", label: "Stockage des photos (Cloudflare R2)", level: r2 ? "ok" : "warn", message: r2 ? "Configuré." : process.env.VERCEL ? "Non configuré : les envois de photos ne seront pas conservés sur Vercel." : "Non configuré : photos enregistrées sur le disque local (développement).", fix: r2 ? undefined : "Ajoutez les 5 variables R2_* dans Vercel." },
+    storage,
   ];
 }
 
