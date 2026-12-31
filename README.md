@@ -121,7 +121,7 @@ Toutes les variables sont listées dans **`.env.example`** (sans vraie clé). Ap
 | Images | **Vercel Blob** | branché | 1 Go, 2 000 écritures/mois |
 | Comptes | E-mail + mot de passe (scrypt, session cookie `httpOnly`) et **Google OAuth** | branché | gratuit |
 | Anti-robot | **Cloudflare Turnstile** | branché (repli : calcul local) | gratuit |
-| E-mails | **Brevo** (API HTTP v3) | code branché et testé (serveur Brevo simulé) ; **attend la clé API et l'adresse expéditrice** dans Vercel | 300 e-mails/jour |
+| E-mails | **Brevo** (API HTTP v3) | branché et **actif en production** : clé API restreinte (emails transactionnels uniquement), expéditeur vérifié `aminepare931@gmail.com` (nom affiché « Lôgôkura »), envoi réel livré vérifié le 31 déc 2026 | 300 e-mails/jour |
 | Tâches planifiées | **Vercel Cron** → `/api/cron/cleanup` chaque nuit à 03:00 UTC | branché, protégé par `CRON_SECRET` | 2 tâches/jour sur Hobby |
 
 ### Mot de passe oublié (Brevo)
@@ -133,6 +133,7 @@ Toutes les variables sont listées dans **`.env.example`** (sans vraie clé). Ap
 5. Un compte créé avec Google reçoit un e-mail explicatif (pas de lien de réinitialisation, aucun jeton créé).
 6. Sur un appareil qui connaissait déjà le compte, la connexion vérifie d'abord le mot de passe auprès du serveur (si le réseau répond) et met à jour l'empreinte locale ; hors ligne, la connexion locale reste possible.
 7. Si Brevo refuse l'envoi, la route répond 502 `mail_failed` et le jeton est retiré.
+8. Brevo réécrit l'adresse d'expédition des adresses gratuites (Gmail…) vers son domaine `…@brevosend.com` pour respecter DMARC ; le nom affiché reste « Lôgôkura ». Pour envoyer depuis un domaine propre, il faudrait valider un domaine dans Brevo (DNS) et changer `BREVO_SENDER_EMAIL`.
 
 ### Purge planifiée (Vercel Cron)
 
@@ -160,7 +161,7 @@ Aucun de ces services n'est branché à ce jour : ajouter une variable sans code
 ## Limites actuelles (à connaître)
 
 - **Comptes et messagerie en ligne** : un compte créé avec un e-mail et un mot de passe est enregistré dans Neon (mot de passe haché avec scrypt, session par cookie `httpOnly` de 30 jours) ; un compte Google est vérifié côté serveur (`/api/auth/google`). Les messages entre ces comptes sont enregistrés dans Neon et arrivent sur tous les appareils par interrogation toutes les 3,5 s dans une conversation ouverte (20 s ailleurs, pour la pastille). Sur un nouvel appareil, la connexion par e-mail reconnaît le compte en ligne (`/api/auth/lookup`) et demande le mot de passe. Un compte sans e-mail (téléphone seul) reste local à l'appareil.
-- **Mot de passe oublié** : le parcours complet est en place (UI, routes, jetons hachés, quotas, sessions fermées). L'envoi réel des e-mails dépend de **Brevo** : tant que `BREVO_API_KEY` et `BREVO_SENDER_EMAIL` ne sont pas ajoutés dans Vercel, `/api/auth/forgot` répond 503 `mail_not_configured` et la page affiche « L'envoi d'e-mails n'est pas encore activé sur ce site ». Les tests ont été faits avec un serveur Brevo simulé, pas encore avec un envoi réel.
+- **Mot de passe oublié** : le parcours complet est en place (UI, routes, jetons hachés, quotas, sessions fermées) et **actif en production** : Brevo est configuré dans Vercel (`BREVO_API_KEY`, `BREVO_SENDER_EMAIL=aminepare931@gmail.com`, `BREVO_SENDER_NAME=Lôgôkura`) et un envoi réel a été livré (événements Brevo `sent` puis `delivered` le 31 déc 2026). Sans ces variables, `/api/auth/forgot` répond 503 `mail_not_configured` et la page affiche « L'envoi d'e-mails n'est pas encore activé sur ce site ». Limite de l'offre gratuite : 300 e-mails/jour. La clé Brevo « Logokura Vercel » est restreinte aux e-mails transactionnels et expire le 31 déc 2027 (ou après 90 jours d'inactivité) : à renouveler si besoin. Brevo réécrit l'adresse d'expédition vers `…@brevosend.com` (DMARC des adresses gratuites) ; le nom affiché reste « Lôgôkura ».
 - **Notifications** : la cloche d'application et la messagerie fonctionnent par interrogation périodique (pas de push téléphone tant que Web Push n'est pas ajouté, voir le tableau ci-dessus).
 - **Pas encore en ligne** : annonces, panier et commandes restent dans le navigateur (`localStorage`) de chaque appareil. Les boutiques de démonstration sans compte en ligne répondent automatiquement en local. L'envoi de photos et de messages vocaux dans une conversation en ligne n'est pas encore disponible (les routes `/api/uploads` et Vercel Blob sont prêtes pour les images).
 - **Shopping en direct** : la vidéo passe en WebRTC entre onglets du même navigateur (démo). Pour des lives publics, il faut un service de streaming (LiveKit, Agora, Cloudflare Stream…) et un serveur.
@@ -168,11 +169,12 @@ Aucun de ces services n'est branché à ce jour : ajouter une variable sans code
 
 ## Feuille de route conseillée
 
-1. **Activer Brevo** : créer la clé API et valider l'adresse expéditrice dans Brevo, ajouter `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` et `BREVO_SENDER_NAME` dans Vercel, redéployer puis tester un vrai e-mail de mot de passe oublié (le diagnostic `/diagnostic` doit passer le check « E-mails transactionnels » à `ok`).
-2. **Annonces, commandes et paiements** : brancher le catalogue et les commandes sur les routes serveur existantes (Neon), puis ajouter les photos et vocaux dans la messagerie en ligne.
-3. **Suite de la migration Next.js** (la base est en place) : pages produits et boutiques rendues côté serveur (indispensable pour apparaître sur Google), puis composants React, page par page, en gardant l'ancien site actif.
-4. **Paiement mobile** (Orange Money, Moov Money, Wave) via un agrégateur (CinetPay…).
-5. **Live public** avec un service de streaming.
+1. **Annonces, commandes et paiements** : brancher le catalogue et les commandes sur les routes serveur existantes (Neon), puis ajouter les photos et vocaux dans la messagerie en ligne.
+2. **Suite de la migration Next.js** (la base est en place) : pages produits et boutiques rendues côté serveur (indispensable pour apparaître sur Google), puis composants React, page par page, en gardant l'ancien site actif.
+3. **Paiement mobile** (Orange Money, Moov Money, Wave) via un agrégateur (CinetPay…).
+4. **Live public** avec un service de streaming.
+5. **Domaine propre pour les e-mails** (facultatif) : valider un domaine dans Brevo pour envoyer depuis ce domaine au lieu de l'adresse Gmail réécrite en `…@brevosend.com`.
+6. **Surveillance des erreurs** (Sentry) et **analyses d'audience** (Umami) quand un compte sera créé.
 
 ## Tests
 
