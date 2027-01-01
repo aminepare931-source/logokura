@@ -2,7 +2,9 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { isAdmin, requireUser } from "@/lib/auth";
 import { badRequest, forbidden, notFound } from "@/lib/errors";
-import { normalizeMediaUrl } from "@/lib/storage";import { handleError, json, readJson } from "@/lib/http";
+import { normalizeMediaUrl } from "@/lib/storage";
+import { handleError, json, readJson } from "@/lib/http";
+import { isUuid } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +13,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function GET(_req: Request, ctx: Ctx) {
   try {
     const { id } = await ctx.params;
+    if (!isUuid(id)) throw notFound("Produit introuvable");
     const rows = await db
       .select({
         item: schema.products,
@@ -32,6 +35,7 @@ export async function GET(_req: Request, ctx: Ctx) {
 }
 
 async function ownedProduct(id: string, userId: string, admin: boolean) {
+  if (!isUuid(id)) throw notFound("Produit introuvable");
   const rows = await db
     .select({ ownerId: schema.shops.ownerId })
     .from(schema.products)
@@ -40,6 +44,18 @@ async function ownedProduct(id: string, userId: string, admin: boolean) {
     .limit(1);
   if (!rows.length) throw notFound("Produit introuvable");
   if (rows[0].ownerId !== userId && !admin) throw forbidden("Ce produit ne vous appartient pas");
+}
+
+/** Valide une liste d'URL d'images (8 maximum) ; refuse tout ce qui n'est ni /api/uploads/ ni https://. */
+function parseImageKeys(raw: unknown[]): string[] {
+  if (raw.length > 8) throw badRequest("8 images maximum par annonce");
+  const imageKeys: string[] = [];
+  for (const value of raw) {
+    const url = normalizeMediaUrl(value, 500);
+    if (!url) throw badRequest("URL d'image invalide (utilisez /api/uploads)");
+    imageKeys.push(url);
+  }
+  return imageKeys;
 }
 
 export async function PATCH(req: Request, ctx: Ctx) {
@@ -60,9 +76,11 @@ export async function PATCH(req: Request, ctx: Ctx) {
     if (b.stock !== undefined) patch.stock = Math.max(0, Math.min(9999, Math.round(Number(b.stock) || 0)));
     if (typeof b.category === "string") patch.category = b.category.slice(0, 60);
     if (typeof b.city === "string") patch.city = b.city.slice(0, 60);
-    if (typeof b.imageUrl === "string") {
-      if (!/^(\/api\/uploads\/|https:\/\/)/.test(b.imageUrl)) throw badRequest("URL d'image invalide");
-      patch.imageUrl = b.imageUrl.slice(0, 500);
+    if (Array.isArray(b.imageKeys)) {
+      patch.imageKeys = parseImageKeys(b.imageKeys);
+    } else if (typeof b.imageUrl === "string") {
+      // Ancienne forme acceptée : une seule URL remplace la liste.
+      patch.imageKeys = parseImageKeys([b.imageUrl]);
     }
     // Vidéo : une seule par produit. Une nouvelle URL remplace l'ancienne,
     // et `null` retire la vidéo (ainsi que sa couverture).

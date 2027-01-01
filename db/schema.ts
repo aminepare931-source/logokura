@@ -69,20 +69,32 @@ export const products = pgTable("products", {
 
 // ── Commandes ─────────────────────────────────────────────────────────────
 export type OrderItem = { productId: string; title: string; price: number; qty: number };
+export type OrderDelivery = {
+  name: string;
+  phone: string;
+  city: string;
+  quarter: string;
+  landmark: string;
+  address: string;
+  method: "dom" | "ret";
+  note: string;
+};
 export type OrderPayment = {
   provider: "Orange Money" | "Moov Money" | "Wave" | "Cash";
   status: "pending" | "paid" | "refunded";
   ref?: string; // référence CinetPay
+  delivery?: OrderDelivery;
 };
 export const orders = pgTable("orders", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  shopId: uuid("shop_id").references(() => shops.id, { onDelete: "set null" }),
   status: text("status").notNull().default("En attente"), // En attente | Confirmée | Annulée | Livrée
   total: integer("total").notNull(),
   items: jsonb("items").$type<OrderItem[]>().notNull(),
   payment: jsonb("payment").$type<OrderPayment>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [index("orders_user_idx").on(t.userId)]);
+}, (t) => [index("orders_user_idx").on(t.userId), index("orders_shop_idx").on(t.shopId)]);
 
 // ── Messagerie ───────────────────────────────────────────────────────────
 // La base Neon garde tout l'historique (source de vérité) ; le navigateur

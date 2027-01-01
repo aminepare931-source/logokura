@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { isAdmin, requireUser } from "@/lib/auth";
 import { badRequest, forbidden, notFound } from "@/lib/errors";
 import { handleError, json, readJson } from "@/lib/http";
+import { enrichOrders, isUuid, notifyOrderUsers, resolveOrderShops } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +20,14 @@ export async function GET(_req: Request, ctx: Ctx) {
   try {
     const user = await requireUser();
     const { id } = await ctx.params;
+    if (!isUuid(id)) throw notFound("Commande introuvable");
     const rows = await db.select().from(schema.orders).where(eq(schema.orders.id, id)).limit(1);
     if (!rows.length) throw notFound("Commande introuvable");
-    if (rows[0].userId !== user.id && !isAdmin(user)) throw forbidden();
-    return json({ item: rows[0] });
+    const order = rows[0];
+    const shop = (await resolveOrderShops([order])).get(order.id) ?? null;
+    if (order.userId !== user.id && shop?.ownerId !== user.id && !isAdmin(user)) throw forbidden();
+    const [item] = await enrichOrders([order]);
+    return json({ item });
   } catch (e) {
     return handleError(e);
   }
@@ -32,9 +37,14 @@ export async function PATCH(req: Request, ctx: Ctx) {
   try {
     const user = await requireUser();
     const { id } = await ctx.params;
+    if (!isUuid(id)) throw notFound("Commande introuvable");
 
     const b = await readJson<{ status?: unknown }>(req);
-    const next = typeof b.status === "string" ? b.status : "";
+    const next = typeof b.status === "string" ? b.status.trim() : "";
+
+    const [pre] = await db.select().from(schema.orders).where(eq(schema.orders.id, id)).limit(1);
+    if (!pre) throw notFound("Commande introuvable");
+    const shop = (await resolveOrderShops([pre])).get(pre.id) ?? null;
 
     const item = await db.transaction(async (tx) => {
       const rows = await tx.select().from(schema.orders).where(eq(schema.orders.id, id)).for("update").limit(1);
@@ -42,10 +52,13 @@ export async function PATCH(req: Request, ctx: Ctx) {
       if (!order) throw notFound("Commande introuvable");
 
       const own = order.userId === user.id;
-      if (!own && !isAdmin(user)) throw forbidden();
+      const seller = !!shop && shop.ownerId === user.id;
+      const admin = isAdmin(user);
+      if (!own && !seller && !admin) throw forbidden();
+
       if (!NEXT[order.status]?.includes(next)) throw badRequest("Changement d'état impossible");
-      // Un client ne peut qu'annuler sa commande ; confirmer ou livrer est réservé à l'administration.
-      if (next !== "Annulée" && !isAdmin(user)) throw forbidden("Réservé à l'administration");
+      // L'acheteur peut seulement annuler ; confirmer ou livrer est réservé au vendeur propriétaire ou à l'administration.
+      if (!seller && !admin && next !== "Annulée") throw forbidden("Action réservée au vendeur ou à l'administration");
 
       if (next === "Annulée") {
         for (const it of order.items) {
@@ -59,8 +72,14 @@ export async function PATCH(req: Request, ctx: Ctx) {
       return updated;
     });
 
-    await db.insert(schema.notifications).values({ userId: item.userId, body: `Commande ${next.toLowerCase()}` });
-    return json({ item });
+    await notifyOrderUsers(
+      [item.userId, shop?.ownerId],
+      `Commande LGK-${id.slice(0, 8).toUpperCase()} ${next}`,
+      user.id,
+    );
+
+    const [enriched] = await enrichOrders([item]);
+    return json({ item: enriched });
   } catch (e) {
     return handleError(e);
   }

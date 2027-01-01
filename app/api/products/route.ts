@@ -1,15 +1,17 @@
-import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, lte, sql, type SQL } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { isAdmin, requireUser } from "@/lib/auth";
 import { badRequest, forbidden, notFound } from "@/lib/errors";
 import { normalizeMediaUrl } from "@/lib/storage";
 import { handleError, json, readJson } from "@/lib/http";
+import { isUuid } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
+    const mine = url.searchParams.get("mine") === "1";
     const q = url.searchParams.get("q")?.trim();
     const category = url.searchParams.get("category")?.trim();
     const city = url.searchParams.get("city")?.trim();
@@ -20,11 +22,21 @@ export async function GET(req: Request) {
     const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 24), 1), 100);
     const page = Math.max(Number(url.searchParams.get("page") || 1), 1);
 
-    const where = [eq(schema.products.status, "active")];
+    const where: SQL[] = [];
+    if (mine) {
+      // Toutes les annonces du vendeur connecté (en ligne, en pause, etc.), toutes ses boutiques.
+      const user = await requireUser();
+      where.push(eq(schema.shops.ownerId, user.id));
+    } else {
+      where.push(eq(schema.products.status, "active"));
+    }
     if (q) where.push(sql`(${schema.products.title} ILIKE ${"%" + q + "%"} OR ${schema.products.description} ILIKE ${"%" + q + "%"})`);
     if (category) where.push(eq(schema.products.category, category));
     if (city) where.push(eq(schema.products.city, city));
-    if (shopId) where.push(eq(schema.products.shopId, shopId));
+    if (shopId) {
+      if (!isUuid(shopId)) return json({ items: [], total: 0, page, limit });
+      where.push(eq(schema.products.shopId, shopId));
+    }
     if (min > 0) where.push(gte(schema.products.price, Math.round(min)));
     if (max > 0) where.push(lte(schema.products.price, Math.round(max)));
 
@@ -33,6 +45,7 @@ export async function GET(req: Request) {
       : sort === "price_desc" ? sql`${schema.products.price} desc`
       : desc(schema.products.createdAt);
 
+    const whereSql = and(...where);
     const [items, [{ count }]] = await Promise.all([
       db
         .select({
@@ -43,6 +56,7 @@ export async function GET(req: Request) {
           category: schema.products.category,
           city: schema.products.city,
           stock: schema.products.stock,
+          status: schema.products.status,
           imageKeys: schema.products.imageKeys,
           videoUrl: schema.products.videoUrl,
           videoPosterUrl: schema.products.videoPosterUrl,
@@ -52,11 +66,15 @@ export async function GET(req: Request) {
         })
         .from(schema.products)
         .innerJoin(schema.shops, eq(schema.shops.id, schema.products.shopId))
-        .where(and(...where))
+        .where(whereSql)
         .orderBy(orderBy)
         .limit(limit)
         .offset((page - 1) * limit),
-      db.select({ count: sql<number>`count(*)::int` }).from(schema.products).where(and(...where)),
+      db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(schema.products)
+        .innerJoin(schema.shops, eq(schema.shops.id, schema.products.shopId))
+        .where(whereSql),
     ]);
 
     return json({ items, total: count, page, limit });

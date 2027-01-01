@@ -9,7 +9,6 @@ export const dynamic = "force-dynamic";
 type Body = { name?: unknown; email?: unknown; password?: unknown; role?: unknown; shopName?: unknown; city?: unknown };
 
 const ROLES = ["Acheteur", "Vendeur"];
-
 export async function POST(req: Request) {
   try {
     const b = await readJson<Body>(req);
