@@ -83,8 +83,8 @@ export async function PATCH(req: Request, ctx: Ctx) {
       patch.imageKeys = parseImageKeys([b.imageUrl]);
     }
     // Vidéo : une seule par produit. Une nouvelle URL remplace l'ancienne,
-    // et `null` retire la vidéo (ainsi que sa couverture).
-    if (b.videoUrl === null) {
+    // et `null` ou chaîne vide retire la vidéo (ainsi que sa couverture).
+    if (b.videoUrl === null || b.videoUrl === "") {
       patch.videoUrl = null;
       patch.videoPosterUrl = null;
     } else if (typeof b.videoUrl === "string") {

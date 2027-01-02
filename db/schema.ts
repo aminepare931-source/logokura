@@ -104,6 +104,8 @@ export const messages = pgTable("messages", {
   fromUserId: uuid("from_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   toUserId: uuid("to_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   body: text("body").notNull(),
+  imageUrl: text("image_url"),
+  audioUrl: text("audio_url"),
   readAt: timestamp("read_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("messages_pair_idx").on(t.fromUserId, t.toUserId)]);

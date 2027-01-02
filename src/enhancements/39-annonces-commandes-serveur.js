@@ -39,7 +39,8 @@ const mEnrich=o=>{
     imgs,img:imgs[0]||A("assets/rayons/rayon-"+mCat(o.category)+".webp"),
     n:o.title||"",d:o.description||"",r:mCat(o.category),c:o.city||D.ville,
     p:o.price||0,v:o.shopName||"Boutique",s:5,t:"Neuf",
-    st:o.status=="active"?"En ligne":"Pause"
+    st:o.status=="active"?"En ligne":"Pause",
+    video:o.videoUrl||""
   };
   ASSETS["assets/produits/"+a.i+".webp"]=a.img;
   D.srvPrice[id]=o.price||0;
@@ -283,7 +284,7 @@ document.addEventListener("click",e=>{
   const id=String(t.dataset.v);const a=D.ads.find(x=>String(x.id)==id);
   if(!a||!a.srv)return;
   e.stopImmediatePropagation();e.preventDefault();
-  S.pv={step:2,r:a.r,n:a.n,p:D.srvPrice[id]!=null?D.srvPrice[id]:a.p,c:a.c,d:a.d||"",t:a.t||"Neuf",g:a.g?1:0,min:a.min,imgs:(a.imgs||[]).slice(),a:a.a||{},edit:id,srv:1};
+  S.pv={step:2,r:a.r,n:a.n,p:D.srvPrice[id]!=null?D.srvPrice[id]:a.p,c:a.c,d:a.d||"",t:a.t||"Neuf",g:a.g?1:0,min:a.min,imgs:(a.imgs||[]).slice(),a:a.a||{},video:a.video||"",edit:id,srv:1};
   go("vendre");
 },true);
 
@@ -336,6 +337,9 @@ document.addEventListener("click",async e=>{
     const np=+v.p;if(np>0&&np!==D.srvPrice[String(v.edit)])body.price=np;
     if(v.stock!=null&&v.stock!==""&&v.stock!==a.stock)body.stock=+v.stock;
     if((v.imgs||[]).length&&(JSON.stringify(v.imgs)!=JSON.stringify(a.imgs||[])))body.imageKeys=await Promise.all(v.imgs.map(u=>mIsDataUrl(u)?mUpload(await mBlobFromDataUrl(u),"photo.webp"):u));
+    if(v.video&&mIsDataUrl(v.video))body.videoUrl=await mUpload(await mBlobFromDataUrl(v.video),"video.webm");
+    else if(v.video&&v.video!==a.video)body.videoUrl=v.video;
+    else if(!v.video&&a.video)body.videoUrl="";
     if(!Object.keys(body).length)return toast("Rien à modifier");
     try{
       const r=await fetch("/api/products/"+encodeURIComponent(v.edit),{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -355,6 +359,8 @@ document.addEventListener("click",async e=>{
       city:v.c||D.ville,stock:+v.stock||((v.var&&v.var.length)?v.var.reduce((x,y)=>x+(+y.stock||0),0):1)
     };
     if(imgs.length)body.imageKeys=await Promise.all(imgs.map(u=>mIsDataUrl(u)?mUpload(await mBlobFromDataUrl(u),"photo.webp"):u));
+    if(v.video&&mIsDataUrl(v.video))body.videoUrl=await mUpload(await mBlobFromDataUrl(v.video),"video.webm");
+    else if(v.video&&!mIsDataUrl(v.video))body.videoUrl=v.video;
     if(!body.title||!(body.price>0))return toast("Indiquez un titre et un prix");
     try{
       const r=await fetch("/api/products",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});

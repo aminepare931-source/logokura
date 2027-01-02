@@ -36,7 +36,20 @@ function reply(v,t){const p=D.ctx[v]&&prod(D.ctx[v]);let r="Bonjour, merci pour 
 function local(v,t,img){(D.msgs[v]=D.msgs[v]||[]).push({me:1,t,ts:Date.now(),img});sv();render_keep();setTimeout(()=>reply(v,t||"photo"),1300)}
 function push(v,t,img){
  if(window.MBFNet&&MBFNet.enabled()){
-  if(img){toast("Les photos dans la messagerie en ligne arrivent bientôt.");return}
+  if(img){
+    (async()=>{
+      try{
+        const res=await fetch(img); const blob=await res.blob();
+        const fd=new FormData(); fd.append("file", new File([blob],"photo.webp",{type:blob.type||"image/webp"}));
+        const up=await fetch("/api/uploads",{method:"POST",credentials:"same-origin",body:fd});
+        const uj=await up.json().catch(()=>({}));
+        if(!up.ok||!uj.url) throw new Error(uj.error||"Envoi impossible");
+        const r=await MBFNet.send(v,t||"",{imageUrl:uj.url});
+        if(r&&r.fallback) local(v,t,img);
+      }catch(err){ toast(err&&err.message?err.message:"Impossible d'envoyer la photo."); }
+    })();
+    return;
+  }
   MBFNet.send(v,t).then(r=>{if(r&&r.fallback)local(v,t,img)}).catch(()=>{});
   return;
  }

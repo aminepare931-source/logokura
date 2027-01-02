@@ -53,7 +53,19 @@ export async function GET(req: Request, ctx: Ctx) {
   }
 }
 
-/** POST /api/messages/<id|email|nom de boutique>  { body } */
+function safeUploadUrl(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  if (!s) return null;
+  if (s.startsWith("/api/uploads/")) return s.slice(0, 500);
+  try {
+    const u = new URL(s);
+    if (u.protocol === "https:" && u.hostname.endsWith(".public.blob.vercel-storage.com")) return s.slice(0, 500);
+  } catch {}
+  return null;
+}
+
+/** POST /api/messages/<id|email|nom de boutique>  { body, imageUrl?, audioUrl? } */
 export async function POST(req: Request, ctx: Ctx) {
   try {
     const user = await requireUser();
@@ -61,15 +73,25 @@ export async function POST(req: Request, ctx: Ctx) {
     const other = await resolvePeer(withParam);
     if (other.id === user.id) throw badRequest("Impossible de s'écrire à soi-même");
 
-    const b = await readJson<{ body?: unknown }>(req);
+    const b = await readJson<{ body?: unknown; imageUrl?: unknown; audioUrl?: unknown }>(req);
     const body = typeof b.body === "string" ? b.body.trim() : "";
-    if (!body) throw badRequest("Message vide");
+    const imageUrl = safeUploadUrl(b.imageUrl);
+    const audioUrl = safeUploadUrl(b.audioUrl);
+    if (!body && !imageUrl && !audioUrl) throw badRequest("Message vide");
     if (body.length > 4000) throw badRequest("Message trop long (4000 caractères maximum)");
 
     // Date fixée côté application (précision milliseconde) : le curseur `after`
     // renvoyé au client correspond alors exactement à la valeur stockée.
-    const [item] = await db.insert(schema.messages).values({ fromUserId: user.id, toUserId: other.id, body, createdAt: new Date() }).returning();
-    await db.insert(schema.notifications).values({ userId: other.id, body: `Nouveau message de ${user.name}` });
+    const [item] = await db.insert(schema.messages).values({
+      fromUserId: user.id,
+      toUserId: other.id,
+      body,
+      imageUrl,
+      audioUrl,
+      createdAt: new Date(),
+    }).returning();
+    const preview = body || (imageUrl ? "Photo" : "Message vocal");
+    await db.insert(schema.notifications).values({ userId: other.id, body: `Nouveau message de ${user.name}${preview ? " : " + preview.slice(0, 60) : ""}` });
     return json({ item, other }, 201);
   } catch (e) {
     return handleError(e);

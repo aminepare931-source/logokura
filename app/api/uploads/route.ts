@@ -4,19 +4,21 @@ import { handleError, json } from "@/lib/http";
 import {
   MAX_UPLOAD_BYTES,
   MAX_VIDEO_BYTES,
+  MAX_AUDIO_BYTES,
   putImage,
   extensionFor,
   isVideoType,
+  isAudioType,
 } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
 const WINDOW_MS = 60_000;
 const MAX_IMAGES_PER_WINDOW = 20;
-const MAX_VIDEOS_PER_WINDOW = 5;
+const MAX_MEDIA_PER_WINDOW = 10;
 
 const imageHits = new Map<string, number[]>();
-const videoHits = new Map<string, number[]>();
+const mediaHits = new Map<string, number[]>();
 
 function rateLimit(hits: Map<string, number[]>, userId: string, max: number, label: string) {
   const now = Date.now();
@@ -39,10 +41,14 @@ export async function POST(req: Request) {
     if (!(file instanceof File)) throw badRequest("Aucun fichier reçu");
 
     const video = isVideoType(file.type);
+    const audio = isAudioType(file.type);
 
     if (video) {
-      rateLimit(videoHits, user.id, MAX_VIDEOS_PER_WINDOW, "vidéos");
+      rateLimit(mediaHits, user.id, MAX_MEDIA_PER_WINDOW, "vidéos");
       if (file.size > MAX_VIDEO_BYTES) throw badRequest("Vidéo trop lourde (25 Mo maximum)");
+    } else if (audio) {
+      rateLimit(mediaHits, user.id, MAX_MEDIA_PER_WINDOW, "messages vocaux");
+      if (file.size > MAX_AUDIO_BYTES) throw badRequest("Message vocal trop lourd (10 Mo maximum)");
     } else {
       rateLimit(imageHits, user.id, MAX_IMAGES_PER_WINDOW, "images");
       if (file.size > MAX_UPLOAD_BYTES) throw badRequest("Image trop lourde (6 Mo maximum)");
@@ -53,18 +59,20 @@ export async function POST(req: Request) {
       throw badRequest(
         video
           ? "Format vidéo non pris en charge (MP4, WebM)"
-          : "Format d'image non pris en charge (JPG, PNG, WebP, AVIF, GIF)",
+          : audio
+            ? "Format audio non pris en charge (WebM, OGG, MP3, M4A)"
+            : "Format d'image non pris en charge (JPG, PNG, WebP, AVIF, GIF)",
       );
     }
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     // Vérification des octets magiques : on ne se fie pas au type déclaré par le navigateur.
-    if (!looksLike(bytes, ext)) {
-      throw badRequest(video ? "Le fichier n'est pas une vidéo valide" : "Le fichier n'est pas une image valide");
+    if (!looksLike(bytes, ext, file.type)) {
+      throw badRequest(video ? "Le fichier n'est pas une vidéo valide" : audio ? "Le fichier n'est pas un audio valide" : "Le fichier n'est pas une image valide");
     }
 
     const { url } = await putImage(bytes, file.type);
-    return json({ url, type: video ? "video" : "image" }, 201);
+    return json({ url, type: video ? "video" : audio ? "audio" : "image" }, 201);
   } catch (e) {
     return handleError(e);
   }
@@ -80,7 +88,7 @@ function ascii(b: Uint8Array, i: number, n: number): string {
   return String.fromCharCode(...Array.from(b.slice(i, i + n)));
 }
 
-function looksLike(b: Uint8Array, ext: string): boolean {
+function looksLike(b: Uint8Array, ext: string, _mime: string): boolean {
   switch (ext) {
     case "jpg":
       return hex(b, 0, 3) === "ffd8ff";
@@ -98,6 +106,12 @@ function looksLike(b: Uint8Array, ext: string): boolean {
     case "webm":
       // Matroska/WebM : EBML header 0x1A45DFA3.
       return hex(b, 0, 4) === "1a45dfa3";
+    case "ogg":
+      return ascii(b, 0, 4) === "OggS";
+    case "mp3":
+      return hex(b, 0, 3) === "494433" || (b.length > 2 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
+    case "m4a":
+      return ascii(b, 4, 4) === "ftyp";
     default:
       return false;
   }

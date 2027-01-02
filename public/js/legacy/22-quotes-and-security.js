@@ -66,12 +66,33 @@ function deco4(){if(S.view=="chat"&&D.blk.includes(S.rid)&&!$$("#blkn").length){
 let mr,chunks=[];
 const pushM=o=>{const v=S.rid;
  if(window.MBFNet&&MBFNet.enabled()){
-  if(o&&o.t&&!o.doc&&!o.aud&&!o.img){MBFNet.send(v,o.t);return}
-  toast("Les pièces jointes et messages vocaux ne sont pas encore disponibles dans la messagerie en ligne.");return;
+  const online=MBFNet.enabled();
+  const hasDoc=!!(o&&o.doc);
+  const hasImg=!!(o&&o.img);
+  const hasAud=!!(o&&o.aud);
+  if(hasDoc){toast("L'envoi de documents n'est pas encore disponible dans la messagerie en ligne. Envoyez une photo ou un message vocal.");return}
+  if(hasImg||hasAud){
+    (async()=>{
+      try{
+        const dataUrl=String(hasImg?o.img:o.aud||"");
+        const res=await fetch(dataUrl);
+        const blob=await res.blob();
+        const ext=(blob.type||"").split("/")[1]|| (hasImg?"jpg":"webm");
+        const fd=new FormData(); fd.append("file", new File([blob], (hasImg?"photo.":"vocal.")+ext.replace(/[^a-z0-9]/gi,""), {type:blob.type|| (hasImg?"image/jpeg":"audio/webm")}));
+        const up=await fetch("/api/uploads",{method:"POST",credentials:"same-origin",body:fd});
+        const uj=await up.json().catch(()=>({}));
+        if(!up.ok||!uj.url)throw new Error(uj.error||"Envoi impossible");
+        await MBFNet.send(v, o.t||"", hasImg?{imageUrl:uj.url}:{audioUrl:uj.url});
+      }catch(err){toast(err&&err.message?err.message:"Impossible d'envoyer le fichier. Vérifiez votre connexion.");}
+    })();
+    return;
+  }
+  if(o&&o.t){MBFNet.send(v,o.t);return}
+  return;
  }
  (D.msgs[v]=D.msgs[v]||[]).push(Object.assign({me:1,ts:Date.now(),t:""},o));sv();render_keep();setTimeout(()=>{(D.msgs[v]=D.msgs[v]||[]).push({me:0,t:"Bien reçu, merci.",ts:Date.now()});sv();if(S.view=="chat"&&S.rid==v)render_keep()},1400)};
 document.addEventListener("click",e=>{if(e.target.closest('[data-m="send"],[data-m="q"]'))setTimeout(()=>{const c=document.querySelector(".cvb");if(S.view=="chat"&&c&&!$$("#typ").length)c.insertAdjacentHTML("beforeend",'<div class="mb th" id="typ" style="letter-spacing:3px">• • •</div>')},250)},true);
-document.addEventListener("change",async e=>{if(e.target.id!="attf"||!e.target.files[0])return;const f=e.target.files[0];if(f.size>8e5)return toast("Fichier trop lourd (800 Ko maximum)");pushM({doc:{n:f.name,d:await rdU(f)}})});
+document.addEventListener("change",async e=>{if(e.target.id!="attf"||!e.target.files[0])return;const f=e.target.files[0];const isImg=/^image\//.test(f.type);const isAud=/^audio\//.test(f.type);const max=isImg?6e6:isAud?10e6:8e5; if(f.size>max)return toast(isImg?"Image trop lourde (6 Mo maximum)":isAud?"Audio trop lourd (10 Mo maximum)":"Fichier trop lourd (800 Ko maximum)"); const data=await rdU(f); if(isImg)pushM({img:data}); else if(isAud)pushM({aud:data}); else pushM({doc:{n:f.name,d:data}}); e.target.value="";});
 
 /* ===== Sécurité : double authentification, suppression des données (106, 107, 103) ===== */
 const b32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",b32d=s=>{let b="",o=[];for(const c of s.replace(/=+$/,""))b+=b32.indexOf(c).toString(2).padStart(5,"0");for(let i=0;i+8<=b.length;i+=8)o.push(parseInt(b.slice(i,i+8),2));return new Uint8Array(o)};

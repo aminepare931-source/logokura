@@ -93,7 +93,7 @@ function syncList(){
         present[label]=1;
         D.peers[label]=c.other.id;
         netMarkKey(label);
-        const last={id:c.last.id,me:c.last.fromMe?1:0,t:String(c.last.body||""),ts:new Date(c.last.createdAt).getTime()};
+        const last={id:c.last.id,me:c.last.fromMe?1:0,t:String(c.last.body||""),ts:new Date(c.last.createdAt).getTime()}; if(c.last.imageUrl)last.img=String(c.last.imageUrl); if(c.last.audioUrl)last.aud=String(c.last.audioUrl);
         const cur=D.msgs[label];
         if(D.netLoaded[label]){
           if(Array.isArray(cur)){ if(!cur.some(x=>x.id===last.id))cur.push(last); }
@@ -170,7 +170,7 @@ function syncChat(key){
         D.peerInfo=D.peerInfo||{};
         D.peerInfo[key]={name:j.other.name||"",shopName:j.other.shopName||"",label:(j.other.shopName||j.other.name||key)};
       }
-      const incoming=(Array.isArray(j.items)?j.items:[]).map(m=>({id:m.id,me:m.fromUserId===me.id?1:0,t:String(m.body||""),ts:new Date(m.createdAt).getTime()}));
+      const incoming=(Array.isArray(j.items)?j.items:[]).map(m=>{const x={id:m.id,me:m.fromUserId===me.id?1:0,t:String(m.body||""),ts:new Date(m.createdAt).getTime()}; if(m.imageUrl)x.img=String(m.imageUrl); if(m.audioUrl)x.aud=String(m.audioUrl); return x;});
       const cur=Array.isArray(D.msgs[key])?D.msgs[key]:[];
       const pending=cur.filter(x=>x&&x.pending);
       let base;
@@ -205,12 +205,16 @@ function syncChat(key){
 }
 
 // Envoi d'un message : ajout optimiste puis POST. {fallback:true} => boutique locale de démo.
-async function send(key,body){
+async function send(key,body,extra){
   const me=netSession();
   const text=String(body||"").trim();
-  if(!me||!text)return {fallback:false};
+  const imageUrl=extra&&typeof extra.imageUrl==="string"?extra.imageUrl:"";
+  const audioUrl=extra&&typeof extra.audioUrl==="string"?extra.audioUrl:"";
+  if(!me||(!text&&!imageUrl&&!audioUrl))return {fallback:false};
   const target=netPeerParam(key);
   const item={me:1,t:text,ts:Date.now(),pending:1};
+  if(imageUrl)item.img=imageUrl;
+  if(audioUrl)item.aud=audioUrl;
   (D.msgs[key]=Array.isArray(D.msgs[key])?D.msgs[key]:[]).push(item);
   netMarkKey(key);
   netSv();
@@ -220,10 +224,13 @@ async function send(key,body){
     netSv();
   };
   try{
+    const payload={body:text};
+    if(imageUrl)payload.imageUrl=imageUrl;
+    if(audioUrl)payload.audioUrl=audioUrl;
     const r=await fetch("/api/messages/"+encodeURIComponent(target),{
       method:"POST",credentials:"same-origin",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({body:text}),
+      body:JSON.stringify(payload),
     });
     const j=await netJson(r);
     if(r.status===404){
@@ -242,6 +249,8 @@ async function send(key,body){
     const arr=D.msgs[key]||[];
     const i=arr.indexOf(item);
     const saved={id:j.item.id,me:1,t:String(j.item.body||text),ts:new Date(j.item.createdAt).getTime()};
+    if(j.item.imageUrl)saved.img=String(j.item.imageUrl); else if(imageUrl)saved.img=imageUrl;
+    if(j.item.audioUrl)saved.aud=String(j.item.audioUrl); else if(audioUrl)saved.aud=audioUrl;
     if(i>=0)arr[i]=saved;else arr.push(saved);
     D.netLoaded[key]=1;
     netSv();

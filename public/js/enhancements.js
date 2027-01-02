@@ -2835,7 +2835,7 @@ function syncList(){
         present[label]=1;
         D.peers[label]=c.other.id;
         netMarkKey(label);
-        const last={id:c.last.id,me:c.last.fromMe?1:0,t:String(c.last.body||""),ts:new Date(c.last.createdAt).getTime()};
+        const last={id:c.last.id,me:c.last.fromMe?1:0,t:String(c.last.body||""),ts:new Date(c.last.createdAt).getTime()}; if(c.last.imageUrl)last.img=String(c.last.imageUrl); if(c.last.audioUrl)last.aud=String(c.last.audioUrl);
         const cur=D.msgs[label];
         if(D.netLoaded[label]){
           if(Array.isArray(cur)){ if(!cur.some(x=>x.id===last.id))cur.push(last); }
@@ -2912,7 +2912,7 @@ function syncChat(key){
         D.peerInfo=D.peerInfo||{};
         D.peerInfo[key]={name:j.other.name||"",shopName:j.other.shopName||"",label:(j.other.shopName||j.other.name||key)};
       }
-      const incoming=(Array.isArray(j.items)?j.items:[]).map(m=>({id:m.id,me:m.fromUserId===me.id?1:0,t:String(m.body||""),ts:new Date(m.createdAt).getTime()}));
+      const incoming=(Array.isArray(j.items)?j.items:[]).map(m=>{const x={id:m.id,me:m.fromUserId===me.id?1:0,t:String(m.body||""),ts:new Date(m.createdAt).getTime()}; if(m.imageUrl)x.img=String(m.imageUrl); if(m.audioUrl)x.aud=String(m.audioUrl); return x;});
       const cur=Array.isArray(D.msgs[key])?D.msgs[key]:[];
       const pending=cur.filter(x=>x&&x.pending);
       let base;
@@ -2947,12 +2947,16 @@ function syncChat(key){
 }
 
 // Envoi d'un message : ajout optimiste puis POST. {fallback:true} => boutique locale de démo.
-async function send(key,body){
+async function send(key,body,extra){
   const me=netSession();
   const text=String(body||"").trim();
-  if(!me||!text)return {fallback:false};
+  const imageUrl=extra&&typeof extra.imageUrl==="string"?extra.imageUrl:"";
+  const audioUrl=extra&&typeof extra.audioUrl==="string"?extra.audioUrl:"";
+  if(!me||(!text&&!imageUrl&&!audioUrl))return {fallback:false};
   const target=netPeerParam(key);
   const item={me:1,t:text,ts:Date.now(),pending:1};
+  if(imageUrl)item.img=imageUrl;
+  if(audioUrl)item.aud=audioUrl;
   (D.msgs[key]=Array.isArray(D.msgs[key])?D.msgs[key]:[]).push(item);
   netMarkKey(key);
   netSv();
@@ -2962,10 +2966,13 @@ async function send(key,body){
     netSv();
   };
   try{
+    const payload={body:text};
+    if(imageUrl)payload.imageUrl=imageUrl;
+    if(audioUrl)payload.audioUrl=audioUrl;
     const r=await fetch("/api/messages/"+encodeURIComponent(target),{
       method:"POST",credentials:"same-origin",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({body:text}),
+      body:JSON.stringify(payload),
     });
     const j=await netJson(r);
     if(r.status===404){
@@ -2984,6 +2991,8 @@ async function send(key,body){
     const arr=D.msgs[key]||[];
     const i=arr.indexOf(item);
     const saved={id:j.item.id,me:1,t:String(j.item.body||text),ts:new Date(j.item.createdAt).getTime()};
+    if(j.item.imageUrl)saved.img=String(j.item.imageUrl); else if(imageUrl)saved.img=imageUrl;
+    if(j.item.audioUrl)saved.aud=String(j.item.audioUrl); else if(audioUrl)saved.aud=audioUrl;
     if(i>=0)arr[i]=saved;else arr.push(saved);
     D.netLoaded[key]=1;
     netSv();
@@ -3223,7 +3232,8 @@ const mEnrich=o=>{
     imgs,img:imgs[0]||A("assets/rayons/rayon-"+mCat(o.category)+".webp"),
     n:o.title||"",d:o.description||"",r:mCat(o.category),c:o.city||D.ville,
     p:o.price||0,v:o.shopName||"Boutique",s:5,t:"Neuf",
-    st:o.status=="active"?"En ligne":"Pause"
+    st:o.status=="active"?"En ligne":"Pause",
+    video:o.videoUrl||""
   };
   ASSETS["assets/produits/"+a.i+".webp"]=a.img;
   D.srvPrice[id]=o.price||0;
@@ -3467,7 +3477,7 @@ document.addEventListener("click",e=>{
   const id=String(t.dataset.v);const a=D.ads.find(x=>String(x.id)==id);
   if(!a||!a.srv)return;
   e.stopImmediatePropagation();e.preventDefault();
-  S.pv={step:2,r:a.r,n:a.n,p:D.srvPrice[id]!=null?D.srvPrice[id]:a.p,c:a.c,d:a.d||"",t:a.t||"Neuf",g:a.g?1:0,min:a.min,imgs:(a.imgs||[]).slice(),a:a.a||{},edit:id,srv:1};
+  S.pv={step:2,r:a.r,n:a.n,p:D.srvPrice[id]!=null?D.srvPrice[id]:a.p,c:a.c,d:a.d||"",t:a.t||"Neuf",g:a.g?1:0,min:a.min,imgs:(a.imgs||[]).slice(),a:a.a||{},video:a.video||"",edit:id,srv:1};
   go("vendre");
 },true);
 
@@ -3520,6 +3530,9 @@ document.addEventListener("click",async e=>{
     const np=+v.p;if(np>0&&np!==D.srvPrice[String(v.edit)])body.price=np;
     if(v.stock!=null&&v.stock!==""&&v.stock!==a.stock)body.stock=+v.stock;
     if((v.imgs||[]).length&&(JSON.stringify(v.imgs)!=JSON.stringify(a.imgs||[])))body.imageKeys=await Promise.all(v.imgs.map(u=>mIsDataUrl(u)?mUpload(await mBlobFromDataUrl(u),"photo.webp"):u));
+    if(v.video&&mIsDataUrl(v.video))body.videoUrl=await mUpload(await mBlobFromDataUrl(v.video),"video.webm");
+    else if(v.video&&v.video!==a.video)body.videoUrl=v.video;
+    else if(!v.video&&a.video)body.videoUrl="";
     if(!Object.keys(body).length)return toast("Rien à modifier");
     try{
       const r=await fetch("/api/products/"+encodeURIComponent(v.edit),{method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -3539,6 +3552,8 @@ document.addEventListener("click",async e=>{
       city:v.c||D.ville,stock:+v.stock||((v.var&&v.var.length)?v.var.reduce((x,y)=>x+(+y.stock||0),0):1)
     };
     if(imgs.length)body.imageKeys=await Promise.all(imgs.map(u=>mIsDataUrl(u)?mUpload(await mBlobFromDataUrl(u),"photo.webp"):u));
+    if(v.video&&mIsDataUrl(v.video))body.videoUrl=await mUpload(await mBlobFromDataUrl(v.video),"video.webm");
+    else if(v.video&&!mIsDataUrl(v.video))body.videoUrl=v.video;
     if(!body.title||!(body.price>0))return toast("Indiquez un titre et un prix");
     try{
       const r=await fetch("/api/products",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});

@@ -20,12 +20,18 @@ const ALLOWED = new Map<string, string>([
   ["image/gif", "gif"],
   ["video/mp4", "mp4"],
   ["video/webm", "webm"],
+  ["audio/webm", "webm"],
+  ["audio/ogg", "ogg"],
+  ["audio/mpeg", "mp3"],
+  ["audio/mp4", "m4a"],
 ]);
 
 export const MAX_UPLOAD_BYTES = 6 * 1024 * 1024; // photos : 6 Mo
 export const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // vidéos : 25 Mo
+export const MAX_AUDIO_BYTES = 10 * 1024 * 1024; // messages vocaux : 10 Mo
 
 export const isVideoType = (contentType: string) => contentType.startsWith("video/");
+export const isAudioType = (contentType: string) => contentType.startsWith("audio/");
 
 /**
  * Normalise une URL de média acceptée en base : soit un fichier servi par nous
